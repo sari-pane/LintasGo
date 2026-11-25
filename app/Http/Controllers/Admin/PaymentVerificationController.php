@@ -18,7 +18,7 @@ class PaymentVerificationController extends Controller
      */
     public function index(Request $request)
     {
-        // Otorisasi admin sebagai lapisan keamanan tambahan
+        // Otorisasi admin
         if (! auth()->check() || auth()->user()->role !== 'admin') {
             abort(403, 'Akses tidak sah. Halaman ini hanya dapat diakses oleh Administrator.');
         }
@@ -56,6 +56,30 @@ class PaymentVerificationController extends Controller
     }
 
     /**
+     * Tampilkan detail satu data pembayaran.
+     */
+    public function show(Payment $payment, Request $request)
+    {
+        if (! auth()->check() || auth()->user()->role !== 'admin') {
+            abort(403, 'Akses tidak sah. Halaman ini hanya dapat diakses oleh Administrator.');
+        }
+
+        $payment->load([
+            'booking.user',
+            'booking.schedule.route',
+            'booking.schedule.vehicle',
+            'booking.bookingSeats.seat',
+            'verifiedBy',
+        ]);
+
+        if ($request->wantsJson()) {
+            return response()->json(['success' => true, 'data' => $payment]);
+        }
+
+        return view('admin.payment.show', compact('payment'));
+    }
+
+    /**
      * Tampilkan berkas bukti pembayaran secara aman dari disk privat 'local'.
      */
     public function showProof(Payment $payment)
@@ -71,6 +95,14 @@ class PaymentVerificationController extends Controller
         }
 
         return Storage::disk('local')->response($payment->proof_path);
+    }
+
+    /**
+     * Alias method streamProof untuk kompatibilitas rute admin.
+     */
+    public function streamProof(Payment $payment)
+    {
+        return $this->showProof($payment);
     }
 
     /**
@@ -96,6 +128,13 @@ class PaymentVerificationController extends Controller
 
         // Pembayaran yang sudah verified atau rejected tidak boleh diubah lagi
         if ($payment->status !== 'pending_verification') {
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pembayaran ini sudah pernah diproses sebelumnya dan statusnya tidak dapat diubah lagi.',
+                ], 422);
+            }
+
             return redirect()->route('admin.payments.index')
                 ->with('error', 'Pembayaran ini sudah pernah diproses sebelumnya dan statusnya tidak dapat diubah lagi.');
         }
@@ -128,12 +167,10 @@ class PaymentVerificationController extends Controller
 
                 foreach ($bookingSeats as $seat) {
                     if (! $seat->ticket) {
-                        // Pastikan ticket_code unik
                         do {
                             $ticketCode = 'TKT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
                         } while (Ticket::where('ticket_code', $ticketCode)->exists());
 
-                        // Pastikan qr_code_identifier unik
                         do {
                             $qrIdentifier = (string) Str::uuid();
                         } while (Ticket::where('qr_code_identifier', $qrIdentifier)->exists());
@@ -168,6 +205,22 @@ class PaymentVerificationController extends Controller
             ? 'Pembayaran berhasil disetujui, status pemesanan terkonfirmasi, dan E-Ticket berhasil diterbitkan.'
             : 'Pembayaran telah ditolak dan status pemesanan dikembalikan menjadi pending.';
 
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $successMessage,
+                'payment' => $payment->fresh(['booking.bookingSeats.ticket']),
+            ]);
+        }
+
         return redirect()->route('admin.payments.index')->with('success', $successMessage);
+    }
+
+    /**
+     * Alias method verify untuk kompatibilitas rute admin.
+     */
+    public function verify(Request $request, Payment $payment)
+    {
+        return $this->update($request, $payment);
     }
 }

@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -5,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
 
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\TicketController;
@@ -34,3 +36,6 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::get('/manifest/{schedule}', [ManifestController::class, 'show'])->name('manifest.show');
 });
 
+require __DIR__.'/auth.php';
+require __DIR__.'/passenger.php';
+require __DIR__.'/admin.php';
