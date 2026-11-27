@@ -50,7 +50,13 @@ class ManifestController extends Controller
             abort(403, 'Akses tidak sah. Halaman ini hanya dapat diakses oleh Administrator.');
         }
 
-        $schedule->load(['route', 'vehicle', 'driver']);
+        $schedule->load([
+            'route',
+            'vehicle.seats' => fn ($q) => $q->orderBy('id'),
+            'driver',
+            'bookingSeats' => fn ($q) => $q->whereNotNull('active_seat_key')
+                ->with(['booking.user', 'seat', 'ticket.checkedInBy']),
+        ]);
 
         // Ambil semua booking_seats dengan booking berstatus confirmed
         $bookingSeats = $schedule->bookingSeats()
@@ -63,12 +69,21 @@ class ManifestController extends Controller
                 return $bs->seat->seat_number ?? $bs->id;
             });
 
-        $totalCapacity = $schedule->vehicle->total_seats ?? 0;
+        $activeSeatsBySeatId = $schedule->bookingSeats->keyBy('seat_id');
+
+        $totalCapacity = $schedule->vehicle->total_seats ?? ($schedule->vehicle->seats ? $schedule->vehicle->seats->count() : 0);
         $totalBooked = $bookingSeats->count();
         $totalCheckedIn = $bookingSeats->filter(function ($bs) {
             return $bs->ticket && $bs->ticket->status === 'checked_in';
         })->count();
         $totalNotCheckedIn = $totalBooked - $totalCheckedIn;
+
+        $manifestSummary = [
+            'total_capacity' => $totalCapacity,
+            'booked_seats' => $activeSeatsBySeatId->count(),
+            'confirmed_passengers' => $schedule->bookingSeats->filter(fn ($bs) => $bs->booking?->status === 'confirmed')->count(),
+            'checked_in_count' => $totalCheckedIn,
+        ];
 
         return view('admin.manifest.show', compact(
             'schedule',
@@ -76,7 +91,9 @@ class ManifestController extends Controller
             'totalCapacity',
             'totalBooked',
             'totalCheckedIn',
-            'totalNotCheckedIn'
+            'totalNotCheckedIn',
+            'activeSeatsBySeatId',
+            'manifestSummary'
         ));
     }
 }

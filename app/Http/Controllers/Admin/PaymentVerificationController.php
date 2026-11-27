@@ -44,6 +44,10 @@ class PaymentVerificationController extends Controller
         // Gunakan pagination
         $payments = $query->paginate(15)->withQueryString();
 
+        if ($request->wantsJson()) {
+            return response()->json(['success' => true, 'data' => $payments]);
+        }
+
         // Hitung jumlah data pada masing-masing status untuk navigasi tab filter
         $counts = [
             'all' => Payment::count(),
