@@ -32,52 +32,55 @@ class PaymentService
         UploadedFile $proofFile,
         float $amount
     ): Payment {
-        // Rule 1: Booking must be in pending status
-        if ($booking->status !== 'pending') {
-            throw ValidationException::withMessages([
-                'payment' => "Pemesanan dengan status [{$booking->status}] tidak menerima pengunggahan bukti pembayaran.",
-            ]);
-        }
-
-        // Rule 2: Cannot upload if payment deadline has already passed
-        if (now()->isAfter($booking->payment_deadline)) {
-            throw ValidationException::withMessages([
-                'payment' => 'Batas waktu pembayaran telah berakhir. Pemesanan ini tidak dapat diproses lagi.',
-            ]);
-        }
-
-        // Rule 3: Only one attempt waiting for verification allowed at a time
-        $hasPendingVerification = $booking->payments()
-            ->where('status', 'pending_verification')
-            ->exists();
-
-        if ($hasPendingVerification) {
-            throw ValidationException::withMessages([
-                'payment' => 'Bukti pembayaran sebelumnya masih dalam antrean verifikasi Admin. Harap tunggu konfirmasi.',
-            ]);
-        }
-
-        // Rule 4: Compute next attempt number
-        $lastAttempt = $booking->payments()->max('attempt_number') ?? 0;
-        $attemptNumber = $lastAttempt + 1;
-
-        // Rule 5: Store proof file in private storage
-        $extension = $proofFile->getClientOriginalExtension();
-        $safeFilename = Str::random(40) . '.' . $extension;
+        // Store proof file in private storage with random filename
+        $extension = strtolower($proofFile->getClientOriginalExtension());
+        $safeFilename = Str::random(40) . ($extension ? '.' . $extension : '');
         $storedPath = $proofFile->storeAs('payments/' . $booking->booking_code, $safeFilename, 'local');
 
-        return DB::transaction(function () use ($booking, $attemptNumber, $paymentMethod, $amount, $storedPath) {
+        return DB::transaction(function () use ($booking, $paymentMethod, $amount, $storedPath) {
+            $lockedBooking = Booking::where('id', $booking->id)->lockForUpdate()->firstOrFail();
+
+            // Rule 1: Booking must be in pending status
+            if ($lockedBooking->status !== 'pending') {
+                throw ValidationException::withMessages([
+                    'payment' => "Pemesanan dengan status [{$lockedBooking->status}] tidak menerima pengunggahan bukti pembayaran.",
+                ]);
+            }
+
+            // Rule 2: Cannot upload if payment deadline has already passed
+            if ($lockedBooking->payment_deadline && now()->isAfter($lockedBooking->payment_deadline)) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Batas waktu pembayaran telah berakhir. Pemesanan ini tidak dapat diproses lagi.',
+                ]);
+            }
+
+            // Rule 3: Only one attempt waiting for verification allowed at a time
+            $hasPendingVerification = $lockedBooking->payments()
+                ->where('status', 'pending_verification')
+                ->lockForUpdate()
+                ->exists();
+
+            if ($hasPendingVerification) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Bukti pembayaran sebelumnya masih dalam antrean verifikasi Admin. Harap tunggu konfirmasi.',
+                ]);
+            }
+
+            // Rule 4: Compute next attempt number
+            $lastAttempt = $lockedBooking->payments()->max('attempt_number') ?? 0;
+            $attemptNumber = $lastAttempt + 1;
+
             $payment = new Payment();
-            $payment->booking_id = $booking->id;
+            $payment->booking_id = $lockedBooking->id;
             $payment->attempt_number = $attemptNumber;
             $payment->payment_method = $paymentMethod;
-            $payment->amount = $amount;
+            $payment->amount = $amount > 0 ? $amount : (float) $lockedBooking->total_amount;
             $payment->proof_path = $storedPath;
             $payment->status = 'pending_verification';
             $payment->save();
 
             // Transition booking to waiting_verification
-            $booking->markAsWaitingVerification();
+            $lockedBooking->markAsWaitingVerification();
 
             return $payment;
         });
@@ -94,27 +97,26 @@ class PaymentService
      */
     public function verifyPayment(Payment $payment, User $admin): void
     {
-        if (!$admin->isAdmin()) {
+        if (! $admin->isAdmin()) {
             throw ValidationException::withMessages([
                 'payment' => 'Hanya Administrator yang memiliki wewenang memverifikasi pembayaran.',
             ]);
         }
 
-        if ($payment->status !== 'pending_verification') {
-            throw ValidationException::withMessages([
-                'payment' => "Pembayaran dengan status [{$payment->status}] tidak dapat diverifikasi.",
-            ]);
-        }
-
         DB::transaction(function () use ($payment, $admin) {
-            // Mark payment as verified
-            $payment->verify($admin->id);
+            $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
 
-            // Transition booking to confirmed
-            $booking = $payment->booking;
+            if ($lockedPayment->status !== 'pending_verification') {
+                throw ValidationException::withMessages([
+                    'payment' => "Pembayaran dengan status [{$lockedPayment->status}] tidak dapat diverifikasi.",
+                ]);
+            }
+
+            $lockedPayment->verify($admin->id);
+
+            $booking = Booking::where('id', $lockedPayment->booking_id)->lockForUpdate()->firstOrFail();
             $booking->markAsConfirmed();
 
-            // Issue e-tickets for all booked seats
             $this->ticketService->issueTicketsForBooking($booking);
         });
     }
@@ -132,32 +134,32 @@ class PaymentService
      */
     public function rejectPayment(Payment $payment, User $admin, string $reason): void
     {
-        if (!$admin->isAdmin()) {
+        if (! $admin->isAdmin()) {
             throw ValidationException::withMessages([
                 'payment' => 'Hanya Administrator yang berwenang menolak pembayaran.',
             ]);
         }
 
-        if ($payment->status !== 'pending_verification') {
-            throw ValidationException::withMessages([
-                'payment' => "Pembayaran dengan status [{$payment->status}] tidak dapat diproses penolakan.",
-            ]);
-        }
-
         DB::transaction(function () use ($payment, $admin, $reason) {
-            $payment->reject($admin->id, $reason);
+            $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
 
-            $booking = $payment->booking;
+            if ($lockedPayment->status !== 'pending_verification') {
+                throw ValidationException::withMessages([
+                    'payment' => "Pembayaran dengan status [{$lockedPayment->status}] tidak dapat diproses penolakan.",
+                ]);
+            }
 
-            // If rejected after deadline, booking expires and seats are freed
-            if (now()->isAfter($booking->payment_deadline)) {
+            $lockedPayment->reject($admin->id, $reason);
+
+            $booking = Booking::where('id', $lockedPayment->booking_id)->lockForUpdate()->firstOrFail();
+
+            if ($booking->payment_deadline && now()->isAfter($booking->payment_deadline)) {
                 $booking->markAsExpired();
 
                 foreach ($booking->bookingSeats as $seat) {
                     $seat->releaseSeatKey();
                 }
             } else {
-                // If deadline is still valid, return booking to pending so passenger can re-upload
                 $booking->status = 'pending';
                 $booking->save();
             }

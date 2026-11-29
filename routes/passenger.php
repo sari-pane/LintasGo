@@ -7,8 +7,8 @@ use App\Http\Controllers\Passenger\ScheduleController;
 use App\Http\Controllers\Passenger\TicketController;
 use Illuminate\Support\Facades\Route;
 
-// Publicly-named Indonesian Passenger Routes (Auth Protected)
-Route::middleware(['auth'])->group(function () {
+// Publicly-named Indonesian Passenger Routes (Auth & Passenger Role Protected)
+Route::middleware(['auth', 'passenger'])->group(function () {
     // Schedules & 3D Seat Selection
     Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal.index');
     Route::get('/jadwal/cari', [ScheduleController::class, 'search'])->name('jadwal.search');

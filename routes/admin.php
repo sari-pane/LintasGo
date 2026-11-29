@@ -87,6 +87,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/check-in', [CheckInController::class, 'process'])->name('check-in.process');
 
     // Manifest & Reports
+    Route::get('/manifest', [ManifestController::class, 'index'])->name('manifest.index');
     Route::get('/manifest/{schedule}', [ManifestController::class, 'show'])->name('manifest.show');
     Route::get('/laporan', [ReportController::class, 'index'])->name('laporan.index');
 });

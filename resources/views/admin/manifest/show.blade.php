@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manifest Penumpang #{{ $schedule->id }} - Admin LintasGo</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
     <script src="https://cdn.tailwindcss.com"></script>
     @include('partials.payment-ticket-theme')
     <style>
@@ -157,7 +159,7 @@
                                 <td class="py-3.5 px-4 text-center">
                                     @if ($bs->ticket && $bs->ticket->status === 'checked_in')
                                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#7A1B2D] text-white">
-                                            Checked-in
+                                            CHECKED IN
                                         </span>
                                     @elseif ($bs->ticket && $bs->ticket->status === 'issued')
                                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#D4E4EC] text-[#7A1B2D] border border-[#86A5BD]">

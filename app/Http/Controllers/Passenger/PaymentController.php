@@ -52,6 +52,10 @@ class PaymentController extends Controller
             abort(403, 'Akses tidak diizinkan.');
         }
 
+        // Check deadline status & expire if necessary before accepting proof
+        $this->bookingService->expireBooking($booking);
+        $booking->refresh();
+
         $payment = $this->paymentService->submitPaymentProof(
             $booking,
             $request->validated('payment_method'),

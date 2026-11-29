@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class PassengerRegisterRequest extends FormRequest
 {
@@ -16,8 +17,8 @@ class PassengerRegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'phone' => ['required', 'string', 'max:20'],
+            'password' => ['required', 'string', Password::min(8), 'confirmed'],
+            'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
         ];
     }
 
@@ -32,6 +33,7 @@ class PassengerRegisterRequest extends FormRequest
             'password.min' => 'Password minimal harus 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'phone.required' => 'Nomor telepon/WhatsApp wajib diisi.',
+            'phone.regex' => 'Format nomor telepon/WhatsApp tidak valid.',
         ];
     }
 }

@@ -10,6 +10,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PassengerAuthController extends Controller
@@ -21,13 +23,29 @@ class PassengerAuthController extends Controller
 
     public function login(PassengerLoginRequest $request): RedirectResponse
     {
-        $credentials = $request->only('email', 'password');
+        $email = Str::lower(trim((string) $request->input('email')));
+        $throttleKey = 'passenger-login:' . Str::transliterate($email . '|' . $request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()->withErrors([
+                'email' => "Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik.",
+            ])->onlyInput('email');
+        }
+
+        $credentials = [
+            'email' => $email,
+            'password' => (string) $request->input('password'),
+        ];
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
 
             /** @var User $user */
             $user = Auth::user();
+
             if ($user->role === 'admin') {
                 return redirect()->intended(route('admin.dashboard'));
             }
@@ -38,12 +56,14 @@ class PassengerAuthController extends Controller
                 $request->session()->regenerateToken();
 
                 return back()->withErrors([
-                    'email' => 'Akun ini tidak memiliki peran yang valid. Silakan hubungi administrator.',
-                ]);
+                    'email' => 'Kombinasi email dan password tidak cocok.',
+                ])->onlyInput('email');
             }
 
             return redirect()->intended('/jadwal');
         }
+
+        RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
             'email' => 'Kombinasi email dan password tidak cocok.',
@@ -58,12 +78,12 @@ class PassengerAuthController extends Controller
     public function register(PassengerRegisterRequest $request): RedirectResponse
     {
         $user = new User([
-            'name' => $request->validated('name'),
-            'email' => $request->validated('email'),
-            'phone' => $request->validated('phone'),
-            'password' => Hash::make($request->validated('password')),
+            'name' => trim((string) $request->validated('name')),
+            'email' => Str::lower(trim((string) $request->validated('email'))),
+            'phone' => trim((string) $request->validated('phone')),
+            'password' => Hash::make((string) $request->validated('password')),
         ]);
-        // Explicitly set role because role is mass-assignment protected
+
         $user->forceFill(['role' => 'passenger'])->save();
 
         Auth::login($user);

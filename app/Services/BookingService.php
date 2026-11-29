@@ -133,24 +133,25 @@ class BookingService
      */
     public function cancelBooking(Booking $booking, User $actor, ?string $reason = null): void
     {
-        // Only owner or admin can cancel
-        if ($actor->id !== $booking->user_id && !$actor->isAdmin()) {
+        if ($actor->id !== $booking->user_id && ! $actor->isAdmin()) {
             throw ValidationException::withMessages([
                 'booking' => 'Anda tidak memiliki hak akses untuk membatalkan pemesanan ini.',
             ]);
         }
 
-        if (!in_array($booking->status, ['pending', 'waiting_verification'])) {
-            throw ValidationException::withMessages([
-                'booking' => "Pemesanan dengan status [{$booking->status}] tidak dapat dibatalkan.",
-            ]);
-        }
-
         DB::transaction(function () use ($booking) {
-            $booking->markAsCancelled();
+            $lockedBooking = Booking::where('id', $booking->id)->lockForUpdate()->firstOrFail();
 
-            // Release all active seats so they become available in MySQL unique index
-            foreach ($booking->bookingSeats as $seat) {
+            if (! in_array($lockedBooking->status, ['pending', 'waiting_verification'], true)) {
+                throw ValidationException::withMessages([
+                    'booking' => "Pemesanan dengan status [{$lockedBooking->status}] tidak dapat dibatalkan.",
+                ]);
+            }
+
+            $lockedBooking->markAsCancelled();
+
+            $lockedBooking->loadMissing('bookingSeats');
+            foreach ($lockedBooking->bookingSeats as $seat) {
                 $seat->releaseSeatKey();
             }
         });

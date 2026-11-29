@@ -143,67 +143,14 @@ class PaymentVerificationController extends Controller
                 ->with('error', 'Pembayaran ini sudah pernah diproses sebelumnya dan statusnya tidak dapat diubah lagi.');
         }
 
-        // Gunakan DB::transaction() dengan lockForUpdate() untuk mencegah balapan proses
-        DB::transaction(function () use ($payment, $request) {
-            $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
+        // Gunakan PaymentService untuk verifikasi atau penolakan
+        $paymentService = app(\App\Services\PaymentService::class);
 
-            if ($lockedPayment->status !== 'pending_verification') {
-                throw new \Exception('Pembayaran telah diproses sebelumnya oleh sesi lain.');
-            }
-
-            $lockedBooking = Booking::where('id', $lockedPayment->booking_id)->lockForUpdate()->firstOrFail();
-
-            if ($request->input('action') === 'approve') {
-                // 1. Ubah status pembayaran menjadi verified
-                $lockedPayment->update([
-                    'status' => 'verified',
-                    'verified_by' => auth()->id(),
-                    'verified_at' => now(),
-                ]);
-
-                // 2. Ubah status booking menjadi confirmed
-                $lockedBooking->update([
-                    'status' => 'confirmed',
-                ]);
-
-                // 3. Buat satu Ticket untuk setiap booking_seat yang belum memiliki tiket
-                $bookingSeats = $lockedBooking->bookingSeats()->with('ticket')->get();
-
-                foreach ($bookingSeats as $seat) {
-                    if (! $seat->ticket) {
-                        do {
-                            $ticketCode = 'TKT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
-                        } while (Ticket::where('ticket_code', $ticketCode)->exists());
-
-                        do {
-                            $qrIdentifier = (string) Str::uuid();
-                        } while (Ticket::where('qr_code_identifier', $qrIdentifier)->exists());
-
-                        Ticket::create([
-                            'booking_seat_id' => $seat->id,
-                            'ticket_code' => $ticketCode,
-                            'qr_code_identifier' => $qrIdentifier,
-                            'status' => 'issued',
-                        ]);
-                    }
-                }
-            } elseif ($request->input('action') === 'reject') {
-                // 1. Ubah status pembayaran menjadi rejected dan simpan alasan penolakan
-                $lockedPayment->update([
-                    'status' => 'rejected',
-                    'rejection_reason' => $request->input('rejection_reason'),
-                    'verified_by' => auth()->id(),
-                    'verified_at' => now(),
-                ]);
-
-                // 2. Berdasarkan aturan Anggota 3:
-                // Booking kembali berstatus pending (kursi tetap ditahan sampai payment_deadline).
-                // Pembatalan & kedaluwarsa (expired) serta pelepasan active_seat_key ditangani oleh Anggota 1 & 2.
-                $lockedBooking->update([
-                    'status' => 'pending',
-                ]);
-            }
-        });
+        if ($request->input('action') === 'approve') {
+            $paymentService->verifyPayment($payment, auth()->user());
+        } elseif ($request->input('action') === 'reject') {
+            $paymentService->rejectPayment($payment, auth()->user(), (string) $request->input('rejection_reason'));
+        }
 
         $successMessage = $request->input('action') === 'approve'
             ? 'Pembayaran berhasil disetujui, status pemesanan terkonfirmasi, dan E-Ticket berhasil diterbitkan.'
