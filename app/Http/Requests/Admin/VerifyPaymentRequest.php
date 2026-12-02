@@ -15,7 +15,7 @@ class VerifyPaymentRequest extends FormRequest
     {
         return [
             'action' => ['required', 'string', 'in:approve,reject'],
-            'rejection_reason' => ['nullable', 'required_if:action,reject', 'string', 'max:255'],
+            'rejection_reason' => ['nullable', 'required_if:action,reject', 'string', 'max:500'],
         ];
     }
 

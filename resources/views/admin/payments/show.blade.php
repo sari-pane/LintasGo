@@ -1,8 +1,14 @@
 @extends('layouts.admin')
 
 @section('page-title', 'Detail & Stempel Verifikasi Pembayaran')
+@section('page-subtitle', 'Tinjau bukti pembayaran privat dan cocokkan nominal transfer sebelum menerbitkan E-Tiket.')
 
 @section('admin-content')
+    @php
+        $booking = $payment->booking;
+        $amountMismatch = $booking && abs((float) $payment->amount - (float) $booking->total_amount) > 0.01;
+    @endphp
+
     <div class="flex items-center justify-between">
         <a href="{{ route('admin.payments.index') }}" class="soft-card px-4 py-2 rounded-full text-xs font-bold text-ink hover:text-maroon">← Kembali ke Antrean Pembayaran</a>
     </div>
@@ -12,7 +18,7 @@
         <div class="lg:col-span-7 soft-card rounded-[2.2rem] p-6 border-2 border-white/85 space-y-4">
             <div class="flex items-center justify-between">
                 <h2 class="font-display text-xl text-ink">Berkas Bukti Pembayaran (Privat)</h2>
-                <span class="font-mono text-xs font-bold text-maroon">{{ $payment->booking->booking_code }} • Attempt #{{ $payment->attempt_number }}</span>
+                <span class="font-mono text-xs font-bold text-maroon">{{ $booking->booking_code ?? '-' }} • Attempt #{{ $payment->attempt_number }}</span>
             </div>
 
             <div class="relative rounded-3xl overflow-hidden bg-white border-2 border-dashed border-gold/60 min-h-[280px] flex items-center justify-center p-4">
@@ -42,18 +48,28 @@
             <h3 class="font-display text-2xl text-ink">Keputusan Verifikasi</h3>
 
             <div class="p-4 rounded-2xl bg-white border border-gold/30 space-y-2">
-                <div class="flex justify-between"><span class="text-ink/65">Penumpang:</span><strong>{{ $payment->booking->user->name }}</strong></div>
-                <div class="flex justify-between"><span class="text-ink/65">Jurusan:</span><strong>{{ $payment->booking->schedule->route->origin }} → {{ $payment->booking->schedule->route->destination }}</strong></div>
-                <div class="flex justify-between"><span class="text-ink/65">Kursi:</span><strong class="text-maroon">{{ $payment->booking->bookingSeats->map(fn($bs) => $bs->seat->seat_number)->join(', ') }}</strong></div>
-                <div class="flex justify-between"><span class="text-ink/65">Tagihan Sistem:</span><strong>Rp {{ number_format($payment->booking->total_amount, 0, ',', '.') }}</strong></div>
-                <div class="flex justify-between border-t border-cream pt-2"><span class="text-ink/65">Nominal Diklaim:</span><strong class="text-maroon text-sm">Rp {{ number_format($payment->amount, 0, ',', '.') }}</strong></div>
+                <div class="flex justify-between"><span class="text-ink/65">Penumpang:</span><strong>{{ $booking->user->name ?? '-' }}</strong></div>
+                <div class="flex justify-between"><span class="text-ink/65">Jurusan:</span><strong>{{ $booking->schedule->route->origin ?? '-' }} → {{ $booking->schedule->route->destination ?? '-' }}</strong></div>
+                <div class="flex justify-between"><span class="text-ink/65">Kursi:</span><strong class="text-maroon">{{ $booking?->bookingSeats->map(fn($bs) => $bs->seat->seat_number)->join(', ') ?: '-' }}</strong></div>
+                <div class="flex justify-between"><span class="text-ink/65">Tagihan Sistem:</span><strong>Rp {{ number_format($booking->total_amount ?? 0, 0, ',', '.') }}</strong></div>
+                <div class="flex justify-between border-t border-cream pt-2">
+                    <span class="text-ink/65">Nominal Diklaim:</span>
+                    <strong class="text-sm {{ $amountMismatch ? 'text-vred' : 'text-maroon' }}">Rp {{ number_format($payment->amount, 0, ',', '.') }}</strong>
+                </div>
             </div>
+
+            @if ($amountMismatch && $payment->status === 'pending_verification')
+                <div class="p-3.5 rounded-2xl bg-red-50 border border-vred/40 text-vred font-semibold">
+                    ⚠ Nominal pembayaran tidak sesuai dengan total tagihan pemesanan. Persetujuan diblokir oleh sistem; silakan tolak bukti ini.
+                </div>
+            @endif
 
             @if ($payment->status === 'pending_verification')
                 <form method="POST" action="{{ route('admin.payments.verify', $payment) }}">
                     @csrf
                     <input type="hidden" name="action" value="approve">
-                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-maroon hover:bg-vred text-cream font-bold shadow-lg transition cursor-pointer">
+                    <button type="submit" @disabled($amountMismatch)
+                            class="w-full py-3.5 rounded-2xl bg-maroon hover:bg-vred disabled:opacity-45 disabled:cursor-not-allowed text-cream font-bold shadow-lg transition cursor-pointer">
                         ✓ Setujui & Terbitkan E-Tiket (VERIFIED)
                     </button>
                 </form>

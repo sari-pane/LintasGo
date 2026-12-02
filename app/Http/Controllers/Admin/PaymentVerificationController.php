@@ -3,16 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Booking;
+use App\Http\Requests\Admin\VerifyPaymentRequest;
 use App\Models\Payment;
-use App\Models\Ticket;
+use App\Services\PaymentService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class PaymentVerificationController extends Controller
 {
+    public function __construct(
+        protected PaymentService $paymentService
+    ) {}
     /**
      * Tampilkan daftar transaksi pembayaran untuk verifikasi admin.
      */
@@ -56,7 +57,7 @@ class PaymentVerificationController extends Controller
             'rejected' => Payment::where('status', 'rejected')->count(),
         ];
 
-        return view('admin.payment.index', compact('payments', 'status', 'counts'));
+        return view('admin.payments.index', compact('payments', 'status', 'counts'));
     }
 
     /**
@@ -80,7 +81,7 @@ class PaymentVerificationController extends Controller
             return response()->json(['success' => true, 'data' => $payment]);
         }
 
-        return view('admin.payment.show', compact('payment'));
+        return view('admin.payments.show', compact('payment'));
     }
 
     /**
@@ -112,23 +113,12 @@ class PaymentVerificationController extends Controller
     /**
      * Proses persetujuan (approve) atau penolakan (reject) bukti pembayaran.
      */
-    public function update(Request $request, Payment $payment)
+    public function update(VerifyPaymentRequest $request, Payment $payment)
     {
         // Otorisasi admin
         if (! auth()->check() || auth()->user()->role !== 'admin') {
             abort(403, 'Akses tidak sah. Tindakan ini hanya dapat dilakukan oleh Administrator.');
         }
-
-        // Validasi input aksi dan alasan penolakan
-        $request->validate([
-            'action' => ['required', 'in:approve,reject'],
-            'rejection_reason' => ['required_if:action,reject', 'nullable', 'string', 'max:500'],
-        ], [
-            'action.required' => 'Aksi verifikasi harus ditentukan.',
-            'action.in' => 'Aksi verifikasi tidak valid.',
-            'rejection_reason.required_if' => 'Alasan penolakan wajib diisi jika Anda menolak pembayaran.',
-            'rejection_reason.max' => 'Alasan penolakan tidak boleh lebih dari 500 karakter.',
-        ]);
 
         // Pembayaran yang sudah verified atau rejected tidak boleh diubah lagi
         if ($payment->status !== 'pending_verification') {
@@ -143,16 +133,13 @@ class PaymentVerificationController extends Controller
                 ->with('error', 'Pembayaran ini sudah pernah diproses sebelumnya dan statusnya tidak dapat diubah lagi.');
         }
 
-        // Gunakan PaymentService untuk verifikasi atau penolakan
-        $paymentService = app(\App\Services\PaymentService::class);
-
-        if ($request->input('action') === 'approve') {
-            $paymentService->verifyPayment($payment, auth()->user());
-        } elseif ($request->input('action') === 'reject') {
-            $paymentService->rejectPayment($payment, auth()->user(), (string) $request->input('rejection_reason'));
+        if ($request->validated('action') === 'approve') {
+            $this->paymentService->verifyPayment($payment, auth()->user());
+        } elseif ($request->validated('action') === 'reject') {
+            $this->paymentService->rejectPayment($payment, auth()->user(), (string) $request->validated('rejection_reason'));
         }
 
-        $successMessage = $request->input('action') === 'approve'
+        $successMessage = $request->validated('action') === 'approve'
             ? 'Pembayaran berhasil disetujui, status pemesanan terkonfirmasi, dan E-Ticket berhasil diterbitkan.'
             : 'Pembayaran telah ditolak dan status pemesanan dikembalikan menjadi pending.';
 
@@ -170,7 +157,7 @@ class PaymentVerificationController extends Controller
     /**
      * Alias method verify untuk kompatibilitas rute admin.
      */
-    public function verify(Request $request, Payment $payment)
+    public function verify(VerifyPaymentRequest $request, Payment $payment)
     {
         return $this->update($request, $payment);
     }

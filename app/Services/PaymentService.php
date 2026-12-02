@@ -112,9 +112,21 @@ class PaymentService
                 ]);
             }
 
-            $lockedPayment->verify($admin->id);
-
             $booking = Booking::where('id', $lockedPayment->booking_id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($booking->status, ['waiting_verification', 'pending'], true)) {
+                throw ValidationException::withMessages([
+                    'payment' => "Pemesanan dengan status [{$booking->status}] tidak dapat dikonfirmasi.",
+                ]);
+            }
+
+            if (abs((float) $lockedPayment->amount - (float) $booking->total_amount) > 0.01) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Nominal pembayaran (Rp ' . number_format((float) $lockedPayment->amount, 0, ',', '.') . ') tidak sesuai dengan total tagihan pemesanan (Rp ' . number_format((float) $booking->total_amount, 0, ',', '.') . ').',
+                ]);
+            }
+
+            $lockedPayment->verify($admin->id);
             $booking->markAsConfirmed();
 
             $this->ticketService->issueTicketsForBooking($booking);
