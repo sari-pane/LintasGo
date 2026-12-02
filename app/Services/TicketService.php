@@ -68,49 +68,62 @@ class TicketService
      */
     public function processCheckIn(string $identifierOrCode, User $admin): Ticket
     {
-        if (!$admin->isAdmin()) {
+        if (! $admin->isAdmin()) {
             throw ValidationException::withMessages([
                 'checkin' => 'Hanya Administrator yang memiliki otorisasi melakukan proses check-in.',
             ]);
         }
 
-        $ticket = Ticket::with(['bookingSeat.booking', 'bookingSeat.schedule.route', 'bookingSeat.seat'])
-            ->where('qr_code_identifier', $identifierOrCode)
-            ->orWhere('ticket_code', $identifierOrCode)
-            ->first();
+        $cleanCode = trim($identifierOrCode);
 
-        if (!$ticket) {
-            throw ValidationException::withMessages([
-                'ticket' => 'Tiket tidak ditemukan dalam sistem LintasGo.',
-            ]);
-        }
+        return DB::transaction(function () use ($cleanCode, $admin) {
+            $ticket = Ticket::with(['bookingSeat.booking', 'bookingSeat.schedule.route', 'bookingSeat.seat'])
+                ->where(function ($query) use ($cleanCode) {
+                    $query->where('qr_code_identifier', $cleanCode)
+                        ->orWhere('ticket_code', $cleanCode);
+                })
+                ->lockForUpdate()
+                ->first();
 
-        // Rule: Prevent double check-in
-        if ($ticket->status === 'checked_in') {
-            $checkedAt = $ticket->checked_in_at ? $ticket->checked_in_at->format('d/m/Y H:i') : '-';
-            throw ValidationException::withMessages([
-                'ticket' => "Tiket ini sudah pernah digunakan untuk check-in pada {$checkedAt} WIB.",
-            ]);
-        }
+            if (! $ticket) {
+                throw ValidationException::withMessages([
+                    'ticket' => 'Tiket tidak ditemukan dalam sistem LintasGo.',
+                ]);
+            }
 
-        if ($ticket->status === 'cancelled') {
-            throw ValidationException::withMessages([
-                'ticket' => 'Tiket ini telah dibatalkan dan tidak dapat digunakan untuk boarding.',
-            ]);
-        }
+            // Rule: Prevent double check-in
+            if ($ticket->status === 'checked_in') {
+                $checkedAt = $ticket->checked_in_at ? $ticket->checked_in_at->format('d/m/Y H:i') : '-';
+                throw ValidationException::withMessages([
+                    'ticket' => "Tiket ini sudah pernah digunakan untuk check-in pada {$checkedAt} WIB.",
+                ]);
+            }
 
-        // Rule: Verify parent booking is confirmed
-        if ($ticket->bookingSeat->booking->status !== 'confirmed') {
-            throw ValidationException::withMessages([
-                'ticket' => 'Pemesanan untuk tiket ini belum berstatus terkonfirmasi.',
-            ]);
-        }
+            if ($ticket->status === 'cancelled') {
+                throw ValidationException::withMessages([
+                    'ticket' => 'Tiket ini telah dibatalkan dan tidak dapat digunakan untuk boarding.',
+                ]);
+            }
 
-        DB::transaction(function () use ($ticket, $admin) {
+            // Rule: Verify parent booking is confirmed
+            if ($ticket->bookingSeat?->booking?->status !== 'confirmed') {
+                throw ValidationException::withMessages([
+                    'ticket' => 'Pemesanan untuk tiket ini belum berstatus terkonfirmasi.',
+                ]);
+            }
+
+            // Rule: Schedule must be scheduled or boarding
+            $scheduleStatus = $ticket->bookingSeat?->schedule?->status;
+            if (! in_array($scheduleStatus, ['scheduled', 'boarding'], true)) {
+                throw ValidationException::withMessages([
+                    'ticket' => 'Check-in ditolak karena status jadwal perjalanan tidak sedang dibuka untuk boarding.',
+                ]);
+            }
+
             $ticket->checkIn($admin->id);
-        });
 
-        return $ticket->fresh();
+            return $ticket->fresh();
+        });
     }
 
     /**

@@ -45,9 +45,9 @@ class ScheduleController extends Controller
 
     public function create(): View|JsonResponse
     {
-        $routes = Route::all();
-        $vehicles = Vehicle::where('status', 'active')->get();
-        $drivers = Driver::where('status', 'active')->get();
+        $routes = Route::where('is_active', true)->orderBy('origin')->orderBy('destination')->get();
+        $vehicles = Vehicle::where('status', 'active')->orderBy('brand')->get();
+        $drivers = Driver::where('status', 'active')->orderBy('name')->get();
 
         return view('admin.schedules.create', compact('routes', 'vehicles', 'drivers'));
     }
@@ -110,9 +110,19 @@ class ScheduleController extends Controller
 
     public function edit(Schedule $schedule): View
     {
-        $routes = Route::all();
-        $vehicles = Vehicle::where('status', 'active')->get();
-        $drivers = Driver::where('status', 'active')->get();
+        $routes = Route::where('is_active', true)
+            ->orWhere('id', $schedule->route_id)
+            ->orderBy('origin')
+            ->orderBy('destination')
+            ->get();
+        $vehicles = Vehicle::where('status', 'active')
+            ->orWhere('id', $schedule->vehicle_id)
+            ->orderBy('brand')
+            ->get();
+        $drivers = Driver::where('status', 'active')
+            ->orWhere('id', $schedule->driver_id)
+            ->orderBy('name')
+            ->get();
 
         return view('admin.schedules.edit', compact('schedule', 'routes', 'vehicles', 'drivers'));
     }

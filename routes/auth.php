@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AdminAuthController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\PassengerAuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [PassengerAuthController::class, 'register'])
         ->middleware('throttle:6,1')
         ->name('register.attempt');
+
+    // Passenger Google OAuth
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 
     // Admin Auth
     Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');

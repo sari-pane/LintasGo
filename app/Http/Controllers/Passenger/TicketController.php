@@ -20,7 +20,8 @@ class TicketController extends Controller
     {
         $tickets = Ticket::query()
             ->whereHas('bookingSeat.booking', function ($q) {
-                $q->where('user_id', Auth::id());
+                $q->where('user_id', Auth::id())
+                    ->where('status', 'confirmed');
             })
             ->with([
                 'bookingSeat.seat',
@@ -42,17 +43,22 @@ class TicketController extends Controller
 
     public function show(Ticket $ticket, Request $request): View|JsonResponse
     {
-        // Enforce passenger ownership via booking
-        if ($ticket->bookingSeat?->booking?->user_id !== Auth::id()) {
-            abort(403, 'Anda tidak memiliki hak akses untuk melihat tiket ini.');
-        }
-
         $ticket->load([
             'bookingSeat.seat',
             'bookingSeat.booking.schedule.route',
             'bookingSeat.booking.schedule.vehicle',
             'bookingSeat.booking.schedule.driver',
         ]);
+
+        // Enforce passenger ownership via booking
+        if ($ticket->bookingSeat?->booking?->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki hak akses untuk melihat tiket ini.');
+        }
+
+        // E-ticket is only accessible after booking confirmation
+        if ($ticket->bookingSeat?->booking?->status !== 'confirmed') {
+            abort(403, 'E-Tiket hanya dapat diakses setelah pembayaran diverifikasi dan pemesanan terkonfirmasi.');
+        }
 
         if ($request->wantsJson()) {
             return response()->json([

@@ -139,6 +139,15 @@
                     if (seatData.seatId) toggleSeatSelection(seatData.seatId);
                 }
             });
+
+            const bookingForm = document.getElementById('booking-form');
+            const submitBtn = document.getElementById('btn-submit-booking');
+            if (bookingForm && submitBtn) {
+                bookingForm.addEventListener('submit', () => {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Membuat Pemesanan...';
+                });
+            }
         });
 
         function setCabinCam(preset) {

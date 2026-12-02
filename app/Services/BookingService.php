@@ -165,11 +165,17 @@ class BookingService
      */
     public function expireBooking(Booking $booking): void
     {
-        if ($booking->status === 'pending' && now()->isAfter($booking->payment_deadline)) {
+        if ($booking->status === 'pending' && $booking->payment_deadline && now()->isAfter($booking->payment_deadline)) {
             DB::transaction(function () use ($booking) {
-                $booking->markAsExpired();
+                $lockedBooking = Booking::where('id', $booking->id)->lockForUpdate()->first();
+                if (! $lockedBooking || $lockedBooking->status !== 'pending' || ! $lockedBooking->payment_deadline || ! now()->isAfter($lockedBooking->payment_deadline)) {
+                    return;
+                }
 
-                foreach ($booking->bookingSeats as $seat) {
+                $lockedBooking->markAsExpired();
+
+                $lockedBooking->loadMissing('bookingSeats');
+                foreach ($lockedBooking->bookingSeats as $seat) {
                     $seat->releaseSeatKey();
                 }
             });

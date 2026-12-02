@@ -54,6 +54,10 @@
                     <span>🎫</span> <span>Check-In QR</span>
                 </a>
 
+                <a href="{{ route('admin.manifest.index') }}" class="px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 shrink-0 transition {{ request()->routeIs('admin.manifest.*') ? 'bg-gradient-to-r from-maroon to-vred text-cream shadow-md' : 'text-ink hover:bg-white' }}">
+                    <span>📝</span> <span>Manifest</span>
+                </a>
+
                 <a href="{{ route('admin.laporan.index') }}" class="px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 shrink-0 transition {{ request()->routeIs('admin.laporan.*') ? 'bg-gradient-to-r from-maroon to-vred text-cream shadow-md' : 'text-ink hover:bg-white' }}">
                     <span>📊</span> <span>Laporan</span>
                 </a>

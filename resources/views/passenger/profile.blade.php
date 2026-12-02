@@ -16,6 +16,11 @@
                 <div>
                     <h2 class="font-display text-xl text-ink">{{ $user->name }}</h2>
                     <p class="text-xs text-ink/70">{{ $user->email }}</p>
+                    @if ($user->google_id)
+                        <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-mist text-ink text-[10px] font-bold border border-dusk/40">
+                            ✓ Terhubung dengan Google
+                        </span>
+                    @endif
                 </div>
             </div>
 
@@ -53,12 +58,16 @@
             </div>
 
             <div class="pt-3 border-t border-gold/25">
-                <span class="font-bold text-maroon block mb-2">Ubah Kata Sandi (Opsional)</span>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                        <label class="block font-semibold text-ink mb-1">Password Saat Ini</label>
-                        <input type="password" name="current_password" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-gold/40 text-ink focus:outline-none focus:border-maroon">
-                    </div>
+                <span class="font-bold text-maroon block mb-2">
+                    {{ empty($user->password) ? 'Buat Kata Sandi Akun (Opsional — untuk login via email)' : 'Ubah Kata Sandi (Opsional)' }}
+                </span>
+                <div class="grid grid-cols-1 {{ empty($user->password) ? 'sm:grid-cols-2' : 'sm:grid-cols-3' }} gap-3">
+                    @if (! empty($user->password))
+                        <div>
+                            <label class="block font-semibold text-ink mb-1">Password Saat Ini</label>
+                            <input type="password" name="current_password" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-gold/40 text-ink focus:outline-none focus:border-maroon">
+                        </div>
+                    @endif
                     <div>
                         <label class="block font-semibold text-ink mb-1">Password Baru</label>
                         <input type="password" name="new_password" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-gold/40 text-ink focus:outline-none focus:border-maroon">

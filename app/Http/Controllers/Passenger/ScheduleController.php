@@ -26,7 +26,7 @@ class ScheduleController extends Controller
 
         $selectedDate = $request->filled('date')
             ? Carbon::parse($request->input('date'), 'Asia/Jakarta')->toDateString()
-            : Carbon::today('Asia/Jakarta')->toDateString();
+            : '';
 
         $selectedOrigin = $request->input('origin');
         $selectedDestination = $request->input('destination');
@@ -49,7 +49,7 @@ class ScheduleController extends Controller
             ->where('departure_time', '>', now('Asia/Jakarta'))
             ->orderBy('departure_time', 'asc');
 
-        if ($request->filled('date')) {
+        if ($selectedDate !== '') {
             $schedulesQuery->whereDate('departure_time', $selectedDate);
         }
 

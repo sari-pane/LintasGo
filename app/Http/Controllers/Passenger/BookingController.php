@@ -22,6 +22,17 @@ class BookingController extends Controller
 
     public function history(Request $request): View|JsonResponse
     {
+        // Auto-expire overdue pending bookings for this passenger
+        $overduePending = Booking::query()
+            ->where('user_id', Auth::id())
+            ->where('status', 'pending')
+            ->where('payment_deadline', '<', now())
+            ->get();
+
+        foreach ($overduePending as $pendingBooking) {
+            $this->bookingService->expireBooking($pendingBooking);
+        }
+
         $bookings = Booking::query()
             ->where('user_id', Auth::id())
             ->with(['schedule.route', 'schedule.vehicle', 'bookingSeats.seat', 'payments'])
@@ -70,6 +81,9 @@ class BookingController extends Controller
         if ($booking->user_id !== Auth::id()) {
             abort(403, 'Anda tidak memiliki hak akses untuk melihat pemesanan ini.');
         }
+
+        $this->bookingService->expireBooking($booking);
+        $booking->refresh();
 
         $booking->load([
             'schedule.route',

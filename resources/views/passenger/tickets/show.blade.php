@@ -12,17 +12,20 @@
         $booking = $bs->booking;
         $schedule = $booking->schedule;
         $route = $schedule->route;
-        // Generate deterministic 9x9 QR grid from cryptographic qr_code_identifier (zero personal data)
-        $hashBytes = hash('sha256', $ticket->qr_code_identifier, true);
     @endphp
 
     <div class="flex items-center justify-between flex-wrap gap-2 no-print">
         <a href="{{ route('tiket.index') }}" class="soft-card px-4 py-2 rounded-full text-xs font-bold text-ink hover:text-maroon transition">
             ← Kembali ke Daftar E-Tiket
         </a>
-        <button type="button" onclick="window.print()" class="soft-card px-4 py-2 rounded-full text-xs font-bold text-maroon hover:bg-white transition cursor-pointer">
-            🖨 Cetak Boarding Pass
-        </button>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleTicketFlip()" class="soft-card px-4 py-2 rounded-full text-xs font-bold text-ink hover:text-maroon transition cursor-pointer">
+                ↻ Balik Kartu (Lihat QR)
+            </button>
+            <button type="button" onclick="window.print()" class="soft-card px-4 py-2 rounded-full text-xs font-bold text-maroon hover:bg-white transition cursor-pointer">
+                🖨 Cetak Boarding Pass
+            </button>
+        </div>
     </div>
 
     <div class="flex-1 flex flex-col items-center justify-center py-2">
@@ -96,17 +99,17 @@
                         </div>
                         <div>
                             <span class="text-[10px] text-ink/60 block">Armada</span>
-                            <span class="font-semibold text-ink">{{ $schedule->vehicle->brand }}</span>
+                            <span class="font-semibold text-ink">{{ $schedule->vehicle->brand }} ({{ $schedule->vehicle->plate_number }})</span>
                         </div>
                     </div>
 
                     <div class="flex items-center justify-between pt-2 text-xs relative z-20">
-                        <span class="font-bold text-maroon">● {{ strtoupper(str_replace('_', ' ', $ticket->status)) }}</span>
+                        <span class="font-mono font-bold text-maroon">{{ $ticket->ticket_code }} • {{ strtoupper(str_replace('_', ' ', $ticket->status)) }}</span>
                         <span class="text-ink/75 font-semibold">Klik untuk lihat QR ↻</span>
                     </div>
                 </div>
 
-                <!-- SISI BELAKANG TIKET (QR CODE) -->
+                <!-- SISI BELAKANG TIKET (QR CODE VALID & DAPAT DIPINDAI) -->
                 <div class="ticket-face ticket-back soft-card border-2 border-maroon/40 p-6 flex flex-col items-center justify-between bg-cream shadow-2xl">
                     <div class="w-full flex items-center justify-between border-b border-gold/30 pb-3">
                         <span class="font-display text-base text-ink">QR Check-In Penumpang</span>
@@ -114,25 +117,8 @@
                     </div>
 
                     <div class="my-auto flex flex-col items-center">
-                        <div class="p-4 bg-white rounded-3xl shadow-md border border-gold/30">
-                            <svg class="w-44 h-44 text-ink" viewBox="0 0 110 110" fill="currentColor" aria-label="QR Check-In">
-                                <!-- Finder Patterns -->
-                                <path d="M5,5 h25 v25 h-25 z M10,10 v15 h15 v-15 z M14,14 h7 v7 h-7 z"/>
-                                <path d="M80,5 h25 v25 h-25 z M85,10 v15 h15 v-15 z M89,14 h7 v7 h-7 z"/>
-                                <path d="M5,80 h25 v25 h-25 z M10,85 v15 h15 v-15 z M14,89 h7 v7 h-7 z"/>
-                                <!-- Deterministic Data Modules from SHA256 QR Identifier -->
-                                @for ($row = 0; $row < 9; $row++)
-                                    @for ($col = 0; $col < 9; $col++)
-                                        @php
-                                            $inCorner = ($row < 3 && $col < 3) || ($row < 3 && $col > 5) || ($row > 5 && $col < 3);
-                                            $byteVal = ord($hashBytes[($row * 9 + $col) % 32]);
-                                        @endphp
-                                        @if (!$inCorner && ($byteVal % 2 === 0))
-                                            <rect x="{{ 10 + $col * 10 }}" y="{{ 10 + $row * 10 }}" width="8" height="8" rx="1.5"/>
-                                        @endif
-                                    @endfor
-                                @endfor
-                            </svg>
+                        <div id="ticket-qr-holder" class="p-3 bg-white rounded-2xl shadow-md border border-gold/30 flex items-center justify-center">
+                            <span class="text-xs text-ink/50">Memuat QR...</span>
                         </div>
                         <p class="font-mono text-[10px] text-ink/60 mt-2.5 break-all max-w-[260px] text-center">
                             ID: {{ substr($ticket->qr_code_identifier, 0, 24) }}...
@@ -150,13 +136,17 @@
 @endsection
 
 @push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <script>
         let ticketFlipped = false;
         function toggleTicketFlip() {
             ticketFlipped = !ticketFlipped;
             playTone(380, 520, 0.14);
             const card = document.getElementById('ticket-inner-card');
-            card.classList.toggle('is-flipped', ticketFlipped);
+            if (card) {
+                card.classList.toggle('is-flipped', ticketFlipped);
+                card.style.transform = ticketFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
+            }
         }
 
         const tiltBox = document.getElementById('ticket-tilt-box');
@@ -172,5 +162,36 @@
                 document.getElementById('ticket-inner-card').style.transform = ticketFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
             });
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const qrHolder = document.getElementById('ticket-qr-holder');
+            const qrPayload = @json($ticket->qr_code_identifier);
+            if (!qrHolder) return;
+
+            if (typeof qrcode === 'function') {
+                const qr = qrcode(0, 'M');
+                qr.addData(qrPayload);
+                qr.make();
+                const count = qr.getModuleCount();
+                const margin = 2;
+                const size = count + margin * 2;
+                let path = '';
+                for (let r = 0; r < count; r++) {
+                    for (let c = 0; c < count; c++) {
+                        if (qr.isDark(r, c)) {
+                            path += `M${c + margin},${r + margin}h1v1h-1z`;
+                        }
+                    }
+                }
+                qrHolder.innerHTML = `
+                    <svg class="w-44 h-44" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="QR Check-In {{ $ticket->ticket_code }}">
+                        <rect width="${size}" height="${size}" fill="#ffffff"/>
+                        <path d="${path}" fill="#321B1E"/>
+                    </svg>
+                `;
+            } else {
+                qrHolder.innerHTML = `<span class="font-mono text-xs font-bold text-maroon px-4 py-6">{{ $ticket->ticket_code }}</span>`;
+            }
+        });
     </script>
 @endpush

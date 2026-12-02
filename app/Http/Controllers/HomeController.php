@@ -23,44 +23,53 @@ class HomeController extends Controller
             $destinations = $publicRoutes->pluck('destination')->unique()->values();
 
             $schedules = Schedule::query()
-                ->with(['route', 'vehicle.seats', 'driver', 'bookingSeats.booking'])
+                ->with([
+                    'route',
+                    'vehicle.seats' => fn ($q) => $q->orderBy('id'),
+                    'driver',
+                    'bookingSeats' => fn ($q) => $q->whereNotNull('active_seat_key'),
+                ])
+                ->whereHas('route', fn ($q) => $q->where('is_active', true))
+                ->whereHas('vehicle', fn ($q) => $q->where('status', 'active'))
+                ->whereHas('driver', fn ($q) => $q->where('status', 'active'))
                 ->where('status', 'scheduled')
                 ->where('departure_time', '>', now())
                 ->orderBy('departure_time')
                 ->get();
 
-            $tripsData = $schedules->map(function ($s) {
-                $vKey = 'hiace';
-                if ($s->vehicle) {
-                    $brandLower = strtolower($s->vehicle->brand);
-                    if (str_contains($brandLower, 'innova') || $s->vehicle->total_seats <= 7) {
-                        $vKey = 'innova';
-                    } elseif (str_contains($brandLower, 'elf') || $s->vehicle->total_seats > 14) {
-                        $vKey = 'elf';
-                    } else {
-                        $vKey = 'hiace';
-                    }
-                }
+            $tripsData = $schedules->map(function (Schedule $s) {
+                $occupiedSeatIds = $s->bookingSeats->pluck('seat_id')->flip()->all();
 
-                $takenSeatNumbers = $s->bookingSeats
-                    ->filter(fn ($bs) => !in_array($bs->booking?->status, ['cancelled', 'expired']))
-                    ->map(function ($bs) {
-                        return $bs->seat ? (int) preg_replace('/\D/', '', $bs->seat->seat_number) : (int) $bs->seat_number;
-                    })
-                    ->filter(fn ($n) => $n > 0)
-                    ->values()
-                    ->all();
+                $seats = $s->vehicle
+                    ? $s->vehicle->seats->map(fn ($seat) => [
+                        'id' => $seat->id,
+                        'seat_number' => $seat->seat_number,
+                        'seat_position' => $seat->seat_position,
+                        'is_available' => ! isset($occupiedSeatIds[$seat->id]),
+                    ])->values()->all()
+                    : [];
+
+                $totalSeats = count($seats) > 0 ? count($seats) : ($s->vehicle->total_seats ?? 0);
+                $occupiedCount = count($occupiedSeatIds);
+                $availableSeats = max(0, $totalSeats - $occupiedCount);
 
                 return [
                     'id' => $s->id,
-                    'from' => $s->route?->origin ?? '',
-                    'to' => $s->route?->destination ?? '',
-                    'dep' => $s->departure_time ? $s->departure_time->format('H.i') : '08.00',
-                    'arr' => $s->arrival_time ? $s->arrival_time->format('H.i') : '12.00',
-                    'date' => $s->departure_time ? $s->departure_time->format('Y-m-d') : now()->format('Y-m-d'),
-                    'v' => $vKey,
-                    'price' => (int) $s->price,
-                    'taken' => $takenSeatNumbers,
+                    'origin' => $s->route?->origin ?? '',
+                    'destination' => $s->route?->destination ?? '',
+                    'duration' => $s->route?->estimated_duration ?? '-',
+                    'dep' => $s->departure_time ? $s->departure_time->format('H:i') : '-',
+                    'arr' => $s->arrival_time ? $s->arrival_time->format('H:i') : '-',
+                    'date' => $s->departure_time ? $s->departure_time->format('Y-m-d') : '',
+                    'date_label' => $s->departure_time ? $s->departure_time->locale('id')->isoFormat('ddd, D MMM Y') : '',
+                    'brand' => $s->vehicle?->brand ?? 'Armada LintasGo',
+                    'plate' => $s->vehicle?->plate_number ?? '-',
+                    'facility' => $s->vehicle?->facility ?? 'AC, Kursi Nyaman',
+                    'total_seats' => $totalSeats,
+                    'available_seats' => $availableSeats,
+                    'price' => (float) $s->price,
+                    'seats' => $seats,
+                    'book_url' => route('jadwal.pesan', $s),
                 ];
             })->values();
         } catch (\Throwable) {

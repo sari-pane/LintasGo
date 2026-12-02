@@ -59,28 +59,21 @@
         }
 
         .soft-rail {
-            background: linear-gradient(180deg, #FDFBF4 0%, #F4ECDA 100%);
-            box-shadow:
-                10px 14px 32px rgba(50, 27, 30, 0.08),
-                -6px -6px 20px rgba(255, 255, 255, 0.85),
-                inset 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+            background: #FDFBF4;
+            border: 1px solid rgba(199, 143, 118, 0.35);
+            box-shadow: 0 10px 26px rgba(50, 27, 30, 0.07);
         }
 
         .soft-card {
-            background: rgba(253, 251, 244, 0.90);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            box-shadow:
-                0 16px 36px -10px rgba(50, 27, 30, 0.12),
-                inset 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+            background: #FDFBF4;
+            border: 1px solid rgba(199, 143, 118, 0.35);
+            box-shadow: 0 12px 28px -10px rgba(50, 27, 30, 0.10);
         }
 
         .organic-frame {
-            border-radius: 2.5rem 3.2rem 2.6rem 3rem / 2.8rem 2.4rem 3.1rem 2.5rem;
-            box-shadow:
-                0 24px 50px -12px rgba(50, 27, 30, 0.16),
-                0 0 0 8px rgba(255, 255, 255, 0.72),
-                inset 0 0 24px rgba(50, 27, 30, 0.06);
+            border-radius: 2rem;
+            box-shadow: 0 16px 36px -12px rgba(50, 27, 30, 0.16);
+            border: 2px solid rgba(199, 143, 118, 0.45);
         }
 
         .wavy-backdrop-container {
@@ -88,7 +81,7 @@
             top: 0;
             left: 0;
             right: 0;
-            height: 490px;
+            height: 440px;
             z-index: 0;
             overflow: hidden;
             pointer-events: none;
@@ -99,8 +92,7 @@
             inset: 0;
             background-size: cover;
             background-position: center;
-            transition: opacity 0.85s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-            transform: scale(1.03);
+            transition: opacity 0.85s ease;
         }
 
         .wavy-bg-overlay {
@@ -108,9 +100,9 @@
             inset: 0;
             background: linear-gradient(
                 180deg,
-                rgba(50, 27, 30, 0.58) 0%,
-                rgba(122, 27, 45, 0.42) 45%,
-                rgba(249, 244, 228, 0.86) 88%,
+                rgba(122, 27, 45, 0.88) 0%,
+                rgba(50, 27, 30, 0.72) 52%,
+                rgba(249, 244, 228, 0.90) 88%,
                 var(--color-cream) 100%
             );
         }
@@ -289,6 +281,22 @@
                         Masuk Sekarang
                     </button>
                 </form>
+
+                <div class="my-3.5 flex items-center gap-3">
+                    <span class="h-px flex-1 bg-gold/30"></span>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-ink/50">atau</span>
+                    <span class="h-px flex-1 bg-gold/30"></span>
+                </div>
+
+                <a href="{{ route('auth.google') }}" class="w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-cream border border-gold/40 text-ink font-semibold text-xs shadow-sm transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                    </svg>
+                    <span>Masuk dengan Google</span>
+                </a>
 
                 <div class="mt-4 pt-3 border-t border-gold/25 flex items-center justify-between text-xs text-ink/70">
                     <span>Petugas Operasional?</span>

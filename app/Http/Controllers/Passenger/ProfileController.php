@@ -34,10 +34,15 @@ class ProfileController extends Controller
         /** @var \App\Models\User $user */
         $user = Auth::user();
 
+        $hasPassword = ! empty($user->password);
+        $currentPasswordRules = $hasPassword
+            ? ['nullable', 'required_with:new_password', 'current_password']
+            : ['nullable'];
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:20'],
-            'current_password' => ['nullable', 'required_with:new_password', 'current_password'],
+            'current_password' => $currentPasswordRules,
             'new_password' => ['nullable', 'confirmed', Password::min(8)],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
@@ -47,8 +52,8 @@ class ProfileController extends Controller
             'new_password.confirmed' => 'Konfirmasi password baru tidak cocok.',
         ]);
 
-        $user->name = $validated['name'];
-        $user->phone = $validated['phone'];
+        $user->name = trim($validated['name']);
+        $user->phone = trim($validated['phone']);
 
         if (! empty($validated['new_password'])) {
             $user->password = Hash::make($validated['new_password']);
