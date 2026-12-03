@@ -9,37 +9,35 @@ use App\Models\Seat;
 use App\Models\User;
 use App\Models\Vehicle;
 use Carbon\Carbon;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // 1. Admin & Sample Passengers
-        $admin = User::firstOrNew(['email' => 'admin@lintasgo.id']);
-        $admin->fill([
-            'name' => 'Sari Oktaviani',
-            'phone' => '081100001111',
-            'password' => Hash::make('admin12345'),
-        ]);
-        $admin->forceFill(['role' => 'admin'])->save();
+        // 1. Akun demo
+        User::updateOrCreate(
+            ['email' => 'admin@lintasgo.id'],
+            [
+                'name' => 'Sari Oktaviani',
+                'phone' => '081100001111',
+                'password' => Hash::make('admin12345'),
+                'role' => 'admin',
+            ]
+        );
 
-        $passenger = User::firstOrNew(['email' => 'febiola@lintasgo.id']);
-        $passenger->fill([
-            'name' => 'Febiola Safira',
-            'phone' => '081234567890',
-            'password' => Hash::make('password123'),
-        ]);
-        $passenger->forceFill(['role' => 'passenger'])->save();
+        User::updateOrCreate(
+            ['email' => 'febiola@lintasgo.id'],
+            [
+                'name' => 'Febiola Safira',
+                'phone' => '081234567890',
+                'password' => Hash::make('password123'),
+                'role' => 'passenger',
+            ]
+        );
 
-        // 2. Active Routes
+        // 2. Data rute
         $routesData = [
             [
                 'origin' => 'Jember',
@@ -72,13 +70,16 @@ class DatabaseSeeder extends Seeder
         ];
 
         $routes = collect($routesData)->map(function ($data) {
-            return Route::firstOrCreate(
-                ['origin' => $data['origin'], 'destination' => $data['destination']],
+            return Route::updateOrCreate(
+                [
+                    'origin' => $data['origin'],
+                    'destination' => $data['destination'],
+                ],
                 array_merge($data, ['is_active' => true])
             );
         });
 
-        // 3. Vehicles & Physical Seats
+        // 3. Data kendaraan dan kursi
         $vehiclesData = [
             [
                 'plate_number' => 'P 7011 LG',
@@ -103,64 +104,118 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
-        $vehicles = collect($vehiclesData)->map(function ($vData) {
-            $vehicle = Vehicle::firstOrCreate(
-                ['plate_number' => $vData['plate_number']],
+        $vehicles = collect($vehiclesData)->map(function ($data) {
+            $vehicle = Vehicle::updateOrCreate(
+                ['plate_number' => $data['plate_number']],
                 [
-                    'brand' => $vData['brand'],
-                    'total_seats' => $vData['total_seats'],
-                    'facility' => $vData['facility'],
+                    'brand' => $data['brand'],
+                    'total_seats' => $data['total_seats'],
+                    'facility' => $data['facility'],
                     'status' => 'active',
                 ]
             );
 
-            foreach ($vData['seat_codes'] as $idx => $code) {
-                Seat::firstOrCreate(
-                    ['vehicle_id' => $vehicle->id, 'seat_number' => $code],
-                    ['seat_position' => 'row-' . (intdiv($idx, 2) + 1)]
+            foreach ($data['seat_codes'] as $index => $code) {
+                Seat::updateOrCreate(
+                    [
+                        'vehicle_id' => $vehicle->id,
+                        'seat_number' => $code,
+                    ],
+                    [
+                        'seat_position' => 'row-' . (intdiv($index, 2) + 1),
+                    ]
                 );
             }
 
             return $vehicle;
         });
 
-        // 4. Drivers
+        // 4. Data sopir
         $driversData = [
-            ['name' => 'Pak Joko Santoso', 'phone' => '082233445501', 'license_number' => 'SIM-B1-10001'],
-            ['name' => 'Pak Hendra Wijaya', 'phone' => '082233445502', 'license_number' => 'SIM-B1-10002'],
-            ['name' => 'Pak Budi Hartono', 'phone' => '082233445503', 'license_number' => 'SIM-B1-10003'],
+            [
+                'name' => 'Mark Hutabarat',
+                'phone' => '082233445501',
+                'license_number' => 'SIM-B1-10001',
+            ],
+            [
+                'name' => 'Joshua Safira',
+                'phone' => '082233445502',
+                'license_number' => 'SIM-B1-10002',
+            ],
+            [
+                'name' => 'James Trisna',
+                'phone' => '082233445503',
+                'license_number' => 'SIM-B1-10003',
+            ],
         ];
 
-        $drivers = collect($driversData)->map(fn ($d) => Driver::firstOrCreate(
-            ['license_number' => $d['license_number']],
-            array_merge($d, ['status' => 'active'])
-        ));
+        $drivers = collect($driversData)->map(function ($data) {
+            return Driver::updateOrCreate(
+                ['license_number' => $data['license_number']],
+                array_merge($data, ['status' => 'active'])
+            );
+        });
 
-        // 5. Upcoming Schedules for Today + Next 3 Days (Non-Conflicting Slots)
-        if (Schedule::count() === 0) {
-            $slots = [
-                ['hour' => 6, 'minute' => 0, 'vehicle_idx' => 0, 'driver_idx' => 0, 'route_idx' => 0, 'price' => 150000],
-                ['hour' => 10, 'minute' => 30, 'vehicle_idx' => 1, 'driver_idx' => 1, 'route_idx' => 1, 'price' => 175000],
-                ['hour' => 15, 'minute' => 0, 'vehicle_idx' => 2, 'driver_idx' => 2, 'route_idx' => 2, 'price' => 135000],
-                ['hour' => 20, 'minute' => 0, 'vehicle_idx' => 0, 'driver_idx' => 0, 'route_idx' => 0, 'price' => 160000],
-            ];
+        // 5. Jadwal keberangkatan
+        $slots = [
+            [
+                'hour' => 6,
+                'minute' => 0,
+                'vehicle_idx' => 0,
+                'driver_idx' => 0,
+                'route_idx' => 0,
+                'price' => 150000,
+            ],
+            [
+                'hour' => 10,
+                'minute' => 30,
+                'vehicle_idx' => 1,
+                'driver_idx' => 1,
+                'route_idx' => 1,
+                'price' => 175000,
+            ],
+            [
+                'hour' => 15,
+                'minute' => 0,
+                'vehicle_idx' => 2,
+                'driver_idx' => 2,
+                'route_idx' => 2,
+                'price' => 135000,
+            ],
+            [
+                'hour' => 20,
+                'minute' => 0,
+                'vehicle_idx' => 0,
+                'driver_idx' => 0,
+                'route_idx' => 0,
+                'price' => 160000,
+            ],
+        ];
 
-            for ($dayOffset = 1; $dayOffset <= 4; $dayOffset++) {
-                foreach ($slots as $slot) {
-                    $route = $routes[$slot['route_idx']];
-                    $dep = Carbon::today('Asia/Jakarta')->addDays($dayOffset)->setTime($slot['hour'], $slot['minute']);
-                    $arr = (clone $dep)->addMinutes($route->estimated_duration_minutes);
+        for ($day = 1; $day <= 4; $day++) {
+            foreach ($slots as $slot) {
+                $route = $routes[$slot['route_idx']];
 
-                    Schedule::create([
+                $departure = Carbon::today('Asia/Jakarta')
+                    ->addDays($day)
+                    ->setTime($slot['hour'], $slot['minute']);
+
+                $arrival = (clone $departure)
+                    ->addMinutes($route->estimated_duration_minutes);
+
+                Schedule::updateOrCreate(
+                    [
                         'route_id' => $route->id,
+                        'departure_time' => $departure,
+                    ],
+                    [
                         'vehicle_id' => $vehicles[$slot['vehicle_idx']]->id,
                         'driver_id' => $drivers[$slot['driver_idx']]->id,
-                        'departure_time' => $dep,
-                        'arrival_time' => $arr,
+                        'arrival_time' => $arrival,
                         'price' => $slot['price'],
                         'status' => 'scheduled',
-                    ]);
-                }
+                    ]
+                );
             }
         }
     }

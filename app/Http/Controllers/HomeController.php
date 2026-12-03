@@ -9,6 +9,9 @@ use Illuminate\View\View;
 
 class HomeController extends Controller
 {
+    /** Jumlah maksimum card jadwal yang ditampilkan di beranda. */
+    private const SUMMARY_LIMIT = 2;
+
     public function index(): View
     {
         try {
@@ -19,38 +22,33 @@ class HomeController extends Controller
                 ->orderBy('destination')
                 ->get();
 
-            $origins = $publicRoutes->pluck('origin')->unique()->values();
-            $destinations = $publicRoutes->pluck('destination')->unique()->values();
-
-            $schedules = Schedule::query()
-                ->with([
-                    'route',
-                    'vehicle.seats' => fn ($q) => $q->orderBy('id'),
-                    'driver',
-                    'bookingSeats' => fn ($q) => $q->whereNotNull('active_seat_key'),
-                ])
+            $upcomingQuery = Schedule::query()
                 ->whereHas('route', fn ($q) => $q->where('is_active', true))
                 ->whereHas('vehicle', fn ($q) => $q->where('status', 'active'))
                 ->whereHas('driver', fn ($q) => $q->where('status', 'active'))
                 ->where('status', 'scheduled')
-                ->where('departure_time', '>', now())
+                ->where('departure_time', '>', now());
+
+            $totalSchedules = (clone $upcomingQuery)->count();
+
+            // Beranda hanya menampilkan ringkasan (maks. 2 jadwal terdekat).
+            // Daftar lengkap + pencarian ada di halaman Jadwal.
+            $schedules = (clone $upcomingQuery)
+                ->with([
+                    'route',
+                    'vehicle.seats',
+                    'driver',
+                    'bookingSeats' => fn ($q) => $q->whereNotNull('active_seat_key'),
+                ])
                 ->orderBy('departure_time')
+                ->limit(self::SUMMARY_LIMIT)
                 ->get();
 
             $tripsData = $schedules->map(function (Schedule $s) {
-                $occupiedSeatIds = $s->bookingSeats->pluck('seat_id')->flip()->all();
-
-                $seats = $s->vehicle
-                    ? $s->vehicle->seats->map(fn ($seat) => [
-                        'id' => $seat->id,
-                        'seat_number' => $seat->seat_number,
-                        'seat_position' => $seat->seat_position,
-                        'is_available' => ! isset($occupiedSeatIds[$seat->id]),
-                    ])->values()->all()
-                    : [];
-
-                $totalSeats = count($seats) > 0 ? count($seats) : ($s->vehicle->total_seats ?? 0);
-                $occupiedCount = count($occupiedSeatIds);
+                $occupiedCount = $s->bookingSeats->pluck('seat_id')->unique()->count();
+                $totalSeats = $s->vehicle->seats->count() > 0
+                    ? $s->vehicle->seats->count()
+                    : ($s->vehicle->total_seats ?? 0);
                 $availableSeats = max(0, $totalSeats - $occupiedCount);
 
                 return [
@@ -60,7 +58,6 @@ class HomeController extends Controller
                     'duration' => $s->route?->estimated_duration ?? '-',
                     'dep' => $s->departure_time ? $s->departure_time->format('H:i') : '-',
                     'arr' => $s->arrival_time ? $s->arrival_time->format('H:i') : '-',
-                    'date' => $s->departure_time ? $s->departure_time->format('Y-m-d') : '',
                     'date_label' => $s->departure_time ? $s->departure_time->locale('id')->isoFormat('ddd, D MMM Y') : '',
                     'brand' => $s->vehicle?->brand ?? 'Armada LintasGo',
                     'plate' => $s->vehicle?->plate_number ?? '-',
@@ -68,16 +65,13 @@ class HomeController extends Controller
                     'total_seats' => $totalSeats,
                     'available_seats' => $availableSeats,
                     'price' => (float) $s->price,
-                    'seats' => $seats,
                     'book_url' => route('jadwal.pesan', $s),
                 ];
             })->values();
         } catch (\Throwable) {
             $publicRoutes = collect();
-            $origins = collect();
-            $destinations = collect();
-            $schedules = collect();
             $tripsData = collect();
+            $totalSchedules = 0;
         }
 
         $authUser = null;
@@ -93,6 +87,6 @@ class HomeController extends Controller
             ];
         }
 
-        return view('welcome', compact('publicRoutes', 'origins', 'destinations', 'schedules', 'tripsData', 'authUser'));
+        return view('welcome', compact('publicRoutes', 'tripsData', 'totalSchedules', 'authUser'));
     }
 }

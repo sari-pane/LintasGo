@@ -2,11 +2,10 @@
     $u = auth()->user();
     $isPassenger = $u && $u->isPassenger();
     $isAdmin = $u && $u->isAdmin();
-    $links = [
-        ['Beranda', route('home'), request()->routeIs('home'), false],
-        ['Jadwal', $isPassenger ? route('jadwal.index') : route('home').'#jadwal', request()->routeIs('jadwal.*', 'passenger.schedules.*', 'passenger.dashboard'), false],
-        ['Rute & Tarif', route('home').'#rute-umum', false, false],
-    ];
+   $links = [
+    ['Beranda', route('home'), request()->routeIs('home'), false],
+    ['Jadwal & Tarif', $isPassenger ? route('jadwal.index') : route('home').'#jadwal', request()->routeIs('jadwal.*', 'passenger.schedules.*', 'passenger.dashboard'), false],
+];
     if ($isAdmin) {
         $links[] = ['Panel Admin', route('admin.dashboard'), false, false];
     } else {

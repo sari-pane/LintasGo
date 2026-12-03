@@ -19,7 +19,7 @@
                     Pilih kursimu sendiri, berangkat tepat waktu tanpa antre.
                 </h1>
                 <p class="text-sm sm:text-base text-cream/90 leading-relaxed max-w-xl">
-                    Periksa rute aktif, pantau ketersediaan kursi secara langsung lewat pratinjau kabin, lalu pesan dan dapatkan E-Tiket QR resmi LintasGo.
+                    Periksa rute aktif, pantau ketersediaan kursi, lalu pesan dan dapatkan E-Tiket QR resmi LintasGo.
                 </p>
                 <div class="pt-2 flex flex-wrap items-center gap-3 text-xs">
                     @auth
@@ -38,51 +38,15 @@
             </div>
         </div>
 
-        <!-- SEARCH CARD -->
-        <div class="mt-6 rounded-2xl bg-white p-5 sm:p-6 border border-gold/35 shadow-sm">
-            <form id="public-search-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-                <div>
-                    <label for="filter-origin" class="block text-xs font-semibold text-ink mb-1.5">Kota Asal</label>
-                    <select id="filter-origin" class="w-full px-3.5 py-2.5 rounded-xl bg-cream/50 border border-gold/40 text-sm text-ink focus:outline-none focus:border-maroon">
-                        <option value="">Semua Kota Asal</option>
-                        @foreach ($origins as $origin)
-                            <option value="{{ $origin }}">{{ $origin }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="filter-destination" class="block text-xs font-semibold text-ink mb-1.5">Kota Tujuan</label>
-                    <select id="filter-destination" class="w-full px-3.5 py-2.5 rounded-xl bg-cream/50 border border-gold/40 text-sm text-ink focus:outline-none focus:border-maroon">
-                        <option value="">Semua Kota Tujuan</option>
-                        @foreach ($destinations as $destination)
-                            <option value="{{ $destination }}">{{ $destination }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="filter-date" class="block text-xs font-semibold text-ink mb-1.5">Tanggal Keberangkatan</label>
-                    <input type="date" id="filter-date" min="{{ now('Asia/Jakarta')->toDateString() }}" class="w-full px-3.5 py-2.5 rounded-xl bg-cream/50 border border-gold/40 text-sm text-ink focus:outline-none focus:border-maroon">
-                </div>
-                <div class="flex items-center gap-2">
-                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-maroon hover:bg-vred text-cream text-sm font-semibold transition cursor-pointer">
-                        Cari Jadwal
-                    </button>
-                    <button type="button" id="btn-reset-filter" class="py-2.5 px-3.5 rounded-xl bg-cream hover:bg-mist border border-gold/40 text-xs font-semibold text-ink transition cursor-pointer">
-                        Reset
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        <!-- DAFTAR JADWAL -->
+        <!-- RINGKASAN JADWAL (maks. 2 card) -->
         <div id="jadwal-tersedia" class="flex flex-wrap items-end justify-between gap-3 pt-2">
             <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-maroon">Jadwal Keberangkatan Aktif</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-maroon">Jadwal Keberangkatan Terdekat</span>
                 <h2 class="font-display text-2xl sm:text-3xl text-ink mt-0.5">Jadwal & Ketersediaan Kursi</h2>
             </div>
-            <span id="schedule-result-count" class="px-3.5 py-1.5 rounded-full bg-mist text-ink text-xs font-semibold border border-dusk/40">
-                {{ $tripsData->count() }} jadwal tersedia
-            </span>
+            <a href="{{ route('jadwal.index') }}" class="px-4 py-2 rounded-xl bg-white hover:bg-mist border border-gold/40 text-xs font-semibold text-maroon transition">
+                Lihat semua →
+            </a>
         </div>
 
         <div id="public-schedules-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -98,11 +62,9 @@
                             </span>
                         </div>
 
-                        <div class="flex items-center justify-between gap-3">
-                            <div>
-                                <p class="font-display text-2xl text-ink">{{ $trip['origin'] }} → {{ $trip['destination'] }}</p>
-                                <p class="text-xs text-ink/70 mt-0.5">{{ $trip['date_label'] }} • {{ $trip['dep'] }} – {{ $trip['arr'] }} WIB ({{ $trip['duration'] }})</p>
-                            </div>
+                        <div>
+                            <p class="font-display text-2xl text-ink">{{ $trip['origin'] }} → {{ $trip['destination'] }}</p>
+                            <p class="text-xs text-ink/70 mt-0.5">{{ $trip['date_label'] }} • {{ $trip['dep'] }} – {{ $trip['arr'] }} WIB ({{ $trip['duration'] }})</p>
                         </div>
 
                         <p class="text-xs text-ink/70">{{ $trip['facility'] }}</p>
@@ -114,9 +76,6 @@
                             <strong class="font-display text-xl text-maroon">Rp {{ number_format($trip['price'], 0, ',', '.') }}</strong>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="openPublicCabinPreview({{ $trip['id'] }})" class="px-3.5 py-2 rounded-xl bg-cream hover:bg-mist border border-gold/40 text-xs font-semibold text-ink transition cursor-pointer">
-                                Pratinjau 3D
-                            </button>
                             @auth
                                 @if (auth()->user()->isPassenger())
                                     <a href="{{ $trip['book_url'] }}" class="px-4 py-2 rounded-xl bg-maroon hover:bg-vred text-cream text-xs font-semibold transition">
@@ -138,12 +97,15 @@
                 </div>
             @endforelse
         </div>
+
+        @if ($tripsData->isNotEmpty())
+        @endif
     </section>
 
     <!-- RUTE UMUM -->
-    <section id="rute-umum" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <section id="rute-umum" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-6">
         <div class="mb-4">
-            <span class="text-xs font-bold uppercase tracking-wider text-dusk">Informasi Layanan</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-maroon">Informasi Layanan</span>
             <h2 class="font-display text-2xl sm:text-3xl text-ink mt-0.5">Rute Populer LintasGo</h2>
         </div>
 
@@ -172,6 +134,9 @@
             </div>
         @endif
     </section>
+
+    <!-- ULASAN ARMADA -->
+    @include('partials.home-reviews')
 
     <!-- CARA PEMESANAN -->
     <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-12">
@@ -202,44 +167,6 @@
         </div>
     </section>
 
-    <!-- MODAL PRATINJAU KABIN 3D PUBLIK -->
-    <div id="public-cabin-modal" class="hidden fixed inset-0 z-50 bg-ink/55 flex items-center justify-center p-4">
-        <div class="bg-cream rounded-3xl border border-gold/50 max-w-3xl w-full p-5 sm:p-6 shadow-2xl space-y-4">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-maroon">Pratinjau Kabin Live</span>
-                    <h3 id="preview-modal-title" class="font-display text-2xl text-ink">Kabinet Armada</h3>
-                    <p id="preview-modal-subtitle" class="text-xs text-ink/70"></p>
-                </div>
-                <button type="button" onclick="closePublicCabinPreview()" class="w-9 h-9 rounded-full bg-white border border-gold/30 text-ink font-bold hover:bg-mist transition cursor-pointer">✕</button>
-            </div>
-
-            <div class="relative h-[320px] sm:h-[380px] rounded-2xl overflow-hidden bg-gradient-to-b from-mist/70 to-cream border border-gold/40">
-                <div id="public-three-holder" class="w-full h-full"></div>
-                <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-                    <div class="bg-white/95 px-3.5 py-1.5 rounded-full border border-gold/30 flex items-center gap-3 text-[11px] font-semibold pointer-events-auto">
-                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#68967B] inline-block"></span> Tersedia</span>
-                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#9E968E] inline-block"></span> Terisi</span>
-                    </div>
-                    <span class="bg-white/95 px-3 py-1 rounded-full border border-gold/30 text-[11px] text-ink/75 pointer-events-auto">Seret untuk memutar kabin</span>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <div id="preview-seat-badges" class="flex flex-wrap gap-1.5 text-[11px]"></div>
-                @auth
-                    <a id="preview-book-link" href="{{ route('jadwal.index') }}" class="px-5 py-2.5 rounded-xl bg-maroon hover:bg-vred text-cream text-xs font-semibold transition shrink-0">
-                        Lanjut Pilih Kursi →
-                    </a>
-                @else
-                    <button type="button" onclick="closePublicCabinPreview(); openLoginModal();" class="px-5 py-2.5 rounded-xl bg-maroon hover:bg-vred text-cream text-xs font-semibold transition cursor-pointer shrink-0">
-                        Masuk untuk Memesan →
-                    </button>
-                @endauth
-            </div>
-        </div>
-    </div>
-
     <!-- FOOTER -->
     <footer class="mt-auto border-t border-gold/30 bg-white/80 py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink/70">
@@ -253,155 +180,3 @@
     </footer>
 </div>
 @endsection
-
-@push('scripts')
-    @include('partials.three-vehicle-script')
-    <script>
-        const ALL_TRIPS = @json($tripsData);
-        const IS_LOGGED_IN = @json(auth()->check());
-        const IS_PASSENGER = @json(auth()->check() && auth()->user()->isPassenger());
-        let previewStage = null;
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const searchForm = document.getElementById('public-search-form');
-            const resetBtn = document.getElementById('btn-reset-filter');
-
-            if (searchForm) {
-                searchForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    applyPublicFilter();
-                });
-            }
-
-            if (resetBtn) {
-                resetBtn.addEventListener('click', () => {
-                    document.getElementById('filter-origin').value = '';
-                    document.getElementById('filter-destination').value = '';
-                    document.getElementById('filter-date').value = '';
-                    applyPublicFilter();
-                });
-            }
-        });
-
-        function applyPublicFilter() {
-            const origin = document.getElementById('filter-origin').value;
-            const destination = document.getElementById('filter-destination').value;
-            const date = document.getElementById('filter-date').value;
-
-            const filtered = ALL_TRIPS.filter(t => {
-                if (origin && t.origin !== origin) return false;
-                if (destination && t.destination !== destination) return false;
-                if (date && t.date !== date) return false;
-                return true;
-            });
-
-            renderFilteredTrips(filtered);
-            const target = document.getElementById('jadwal-tersedia');
-            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-
-        function escapePublicHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-        }
-
-        function renderFilteredTrips(trips) {
-            const listEl = document.getElementById('public-schedules-list');
-            const countEl = document.getElementById('schedule-result-count');
-            if (!listEl || !countEl) return;
-
-            countEl.textContent = `${trips.length} jadwal tersedia`;
-
-            if (trips.length === 0) {
-                listEl.innerHTML = `
-                    <div class="md:col-span-2 rounded-2xl bg-white p-8 border border-gold/30 text-center space-y-2">
-                        <p class="font-display text-xl text-ink">Tidak Ada Jadwal yang Cocok</p>
-                        <p class="text-xs text-ink/70">Coba ubah kota asal, kota tujuan, atau reset filter tanggal.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            listEl.innerHTML = trips.map(trip => {
-                const seatInfo = trip.available_seats > 0
-                    ? `Sisa ${trip.available_seats} dari ${trip.total_seats} kursi`
-                    : 'Kursi Penuh';
-
-                const actionBtn = IS_PASSENGER
-                    ? `<a href="${escapePublicHtml(trip.book_url)}" class="px-4 py-2 rounded-xl bg-maroon hover:bg-vred text-cream text-xs font-semibold transition">Pilih Kursi →</a>`
-                    : (!IS_LOGGED_IN
-                        ? `<button type="button" onclick="openLoginModal()" class="px-4 py-2 rounded-xl bg-maroon hover:bg-vred text-cream text-xs font-semibold transition cursor-pointer">Pesan Tiket</button>`
-                        : '');
-
-                return `
-                    <article class="rounded-2xl bg-white p-5 border border-gold/35 shadow-xs hover:border-maroon/50 transition flex flex-col justify-between gap-4">
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between gap-2 text-xs">
-                                <span class="px-2.5 py-1 rounded-full bg-mist/70 text-ink font-semibold border border-dusk/30">
-                                    ${escapePublicHtml(trip.brand)} • ${escapePublicHtml(trip.plate)}
-                                </span>
-                                <span class="font-semibold ${trip.available_seats > 0 ? 'text-maroon' : 'text-ink/50'}">${seatInfo}</span>
-                            </div>
-                            <div>
-                                <p class="font-display text-2xl text-ink">${escapePublicHtml(trip.origin)} → ${escapePublicHtml(trip.destination)}</p>
-                                <p class="text-xs text-ink/70 mt-0.5">${escapePublicHtml(trip.date_label)} • ${escapePublicHtml(trip.dep)} – ${escapePublicHtml(trip.arr)} WIB (${escapePublicHtml(trip.duration)})</p>
-                            </div>
-                            <p class="text-xs text-ink/70">${escapePublicHtml(trip.facility)}</p>
-                        </div>
-                        <div class="pt-3 border-t border-cream flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <span class="text-[11px] text-ink/60 block">Tarif per kursi</span>
-                                <strong class="font-display text-xl text-maroon">Rp ${Number(trip.price).toLocaleString('id-ID')}</strong>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="openPublicCabinPreview(${trip.id})" class="px-3.5 py-2 rounded-xl bg-cream hover:bg-mist border border-gold/40 text-xs font-semibold text-ink transition cursor-pointer">
-                                    Pratinjau 3D
-                                </button>
-                                ${actionBtn}
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        function openPublicCabinPreview(scheduleId) {
-            const trip = ALL_TRIPS.find(t => Number(t.id) === Number(scheduleId));
-            if (!trip) return;
-
-            document.getElementById('preview-modal-title').textContent = `${trip.origin} → ${trip.destination}`;
-            document.getElementById('preview-modal-subtitle').textContent = `${trip.date_label} • ${trip.dep} WIB • ${trip.brand} (${trip.available_seats}/${trip.total_seats} kursi tersedia)`;
-
-            const bookLink = document.getElementById('preview-book-link');
-            if (bookLink) bookLink.href = trip.book_url;
-
-            const badgesEl = document.getElementById('preview-seat-badges');
-            badgesEl.innerHTML = (trip.seats || []).map(seat => `
-                <span class="px-2 py-1 rounded-lg font-semibold ${seat.is_available ? 'bg-[#68967B]/15 text-ink border border-[#68967B]/40' : 'bg-ink/10 text-ink/40 line-through'}">
-                    ${escapePublicHtml(seat.seat_number)}
-                </span>
-            `).join('');
-
-            const modal = document.getElementById('public-cabin-modal');
-            modal.classList.remove('hidden');
-
-            requestAnimationFrame(() => {
-                previewStage = initLintasGoThreeStage({
-                    containerId: 'public-three-holder',
-                    brandName: trip.brand,
-                    seatsData: trip.seats,
-                    interactiveSeats: false,
-                    initialDoorOpen: true,
-                    transparentRoof: true,
-                    initialPreset: 'top'
-                });
-            });
-        }
-
-        function closePublicCabinPreview() {
-            document.getElementById('public-cabin-modal').classList.add('hidden');
-            const holder = document.getElementById('public-three-holder');
-            if (holder) holder.innerHTML = '';
-            previewStage = null;
-        }
-    </script>
-@endpush
