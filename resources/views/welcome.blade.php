@@ -30,9 +30,6 @@
                         <button type="button" onclick="openLoginModal()" class="px-5 py-2.5 rounded-xl bg-cream text-maroon font-bold hover:bg-white transition cursor-pointer">
                             Masuk / Daftar Penumpang
                         </button>
-                        <a href="{{ route('auth.google') }}" class="px-5 py-2.5 rounded-xl bg-white/15 border border-cream/30 text-cream font-semibold hover:bg-white/25 transition">
-                            Masuk dengan Google
-                        </a>
                     @endauth
                 </div>
             </div>
