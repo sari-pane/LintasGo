@@ -79,4 +79,50 @@ class Schedule extends Model
     {
         return $this->hasMany(BookingSeat::class, 'schedule_id');
     }
+
+    /**
+     * Generate a signed QR check-in token for this schedule.
+     */
+    public function checkInToken(): string
+    {
+        $scheduleId = (int) $this->getKey();
+        if ($scheduleId <= 0) {
+            throw new \LogicException('Schedule ID is required to generate a check-in token.');
+        }
+
+        return sprintf('LG1.%d.%s', $scheduleId, self::signCheckInPayload($scheduleId));
+    }
+
+    /**
+     * Verify a vehicle QR check-in token and return the schedule ID, or null if invalid.
+     */
+    public static function scheduleIdFromCheckInToken(string $payload): ?int
+    {
+        if ((string) config('app.key') === '') {
+            return null;
+        }
+
+        if (! preg_match('/\ALG1\.([1-9]\d*)\.([0-9a-f]{32})\z/', trim($payload), $matches)) {
+            return null;
+        }
+
+        $scheduleId = (int) $matches[1];
+        $expected = self::signCheckInPayload($scheduleId);
+
+        if (! hash_equals($expected, $matches[2])) {
+            return null;
+        }
+
+        return $scheduleId;
+    }
+
+    private static function signCheckInPayload(int $scheduleId): string
+    {
+        $key = (string) config('app.key');
+        if ($key === '') {
+            throw new \RuntimeException('Application key is not configured.');
+        }
+
+        return substr(hash_hmac('sha256', "LG1.{$scheduleId}", $key), 0, 32);
+    }
 }
