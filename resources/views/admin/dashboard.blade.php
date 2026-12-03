@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('page-title', 'Buku Pencatatan Hardcover Operasional')
-@section('page-subtitle', 'Buka sampul buku untuk melihat manifest penumpang, laporan pendapatan, dan verifikasi pembayaran dengan stempel 3D.')
+@section('page-subtitle', 'Buka sampul buku untuk melihat manifest penumpang, laporan pendapatan, dan verifikasi pembayaran dengan stempel.')
 
 @section('admin-content')
     <!-- RINGKASAN METRIK -->

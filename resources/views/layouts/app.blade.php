@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'LintasGo 3D — Sistem Pemesanan & Operasional Travel Antar Kota')</title>
+    <title>@yield('title', 'LintasGo - Sistem Pemesanan & Operasional Travel Antar Kota')</title>
 
     <!-- Google Fonts: DM Serif Display & Instrument Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -18,8 +18,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        display: ['"DM Serif Display"', 'Georgia', 'serif'],
-                        sans: ['"Instrument Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        display: ['"Bricolage Grotesque"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        sans: ['Figtree', 'ui-sans-serif', 'system-ui', 'sans-serif'],
                     },
                     colors: {
                         maroon: '#7A1B2D',
@@ -47,25 +47,35 @@
             --color-mist: #D4E4EC;
             --color-gold: #C78F76;
             --color-ink: #321B1E;
-            --font-display: 'DM Serif Display', Georgia, serif;
-            --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+            --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+            --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
         }
 
-        body {
-            background-color: var(--color-cream);
-            color: var(--color-ink);
-            font-family: var(--font-sans);
-            overflow-x: hidden;
-        }
+       body {
+        background: linear-gradient(180deg, #F8DCC8 0%, #F9F4E4 34%, #E9D6C9 70%, #D9C2B8 100%) fixed;
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        overflow-x: hidden;
+    }
+    body::after {
+        content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .07; mix-blend-mode: multiply;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+    h1, h2, h3, .font-display { letter-spacing: -0.02em; }
+    .scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .navbar-glass { background: rgba(253, 251, 244, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(122, 27, 45, 0.14); box-shadow: 0 8px 24px -14px rgba(50, 27, 30, 0.25); }
+    .nav-pill { display: inline-flex; align-items: center; padding: 0.5rem 0.95rem; border-radius: 9999px; color: var(--color-ink); transition: background .2s, color .2s, transform .2s; white-space: nowrap; }
+    .nav-pill:hover { background: rgba(255, 255, 255, 0.85); transform: translateY(-1px); }
+    .nav-pill.is-active { background: linear-gradient(145deg, var(--color-maroon), var(--color-vred)); color: var(--color-cream); box-shadow: 0 8px 18px -6px rgba(122, 27, 45, 0.45); }
 
         .soft-rail {
-            background: #FDFBF4;
+            background: rgba(253, 251, 244, 0.9); backdrop-filter: blur(10px);
             border: 1px solid rgba(199, 143, 118, 0.35);
             box-shadow: 0 10px 26px rgba(50, 27, 30, 0.07);
         }
 
         .soft-card {
-            background: #FDFBF4;
+            background: rgba(253, 251, 244, 0.93); backdrop-filter: blur(10px);.
             border: 1px solid rgba(199, 143, 118, 0.35);
             box-shadow: 0 12px 28px -10px rgba(50, 27, 30, 0.10);
         }
@@ -225,7 +235,7 @@
         ::-webkit-scrollbar-thumb { background: rgba(122, 27, 45, 0.28); border-radius: 9999px; }
 
         @media print {
-            .no-print, .wavy-backdrop-container, aside, header { display: none !important; }
+            .wavy-backdrop-container menjadi .scene }
             body { background: #fff !important; }
         }
     </style>
@@ -234,16 +244,7 @@
 </head>
 <body class="@yield('body-class', 'min-h-screen flex flex-col relative selection:bg-maroon selection:text-cream')">
 
-    <!-- WAVY ORGANIC HERO BACKDROP -->
-    <div class="wavy-backdrop-container" aria-hidden="true">
-        <div id="wavy-bg-photo" class="wavy-bg-image" style="background-image: url('@yield('backdrop-photo', 'https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=1800&q=80')');"></div>
-        <div id="wavy-bg-tint" class="wavy-bg-overlay"></div>
-        <svg class="wavy-svg-bottom" viewBox="0 0 1440 160" preserveAspectRatio="none">
-            <path d="M0,45 C240,135 480,-10 760,75 C1040,160 1240,35 1440,85 L1440,160 L0,160 Z" fill="rgba(212, 228, 236, 0.55)"></path>
-            <path d="M0,78 C320,15 580,145 890,68 C1150,5 1310,115 1440,62 L1440,160 L0,160 Z" fill="rgba(199, 143, 118, 0.25)"></path>
-            <path d="M0,96 C260,158 540,28 840,104 C1110,172 1290,58 1440,108 L1440,160 L0,160 Z" fill="#F9F4E4"></path>
-        </svg>
-    </div>
+    @include('partials.scene')
 
     <!-- TOAST CONTAINER -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
@@ -257,7 +258,7 @@
                 <div class="w-12 h-12 rounded-2xl bg-maroon text-cream font-display text-2xl flex items-center justify-center mb-4 shadow-md">L</div>
                 <h3 class="font-display text-2xl text-ink">Masuk ke LintasGo</h3>
                 <p class="text-xs text-ink/70 mt-1 leading-relaxed">
-                    Pengunjung tanpa akun hanya dapat melihat daftar <strong>Rute Umum</strong>. Silakan masuk terlebih dahulu untuk mencari jadwal berdasarkan tanggal, memilih kursi 3D, atau mengakses E-Tiket.
+                    Pengunjung tanpa akun hanya dapat melihat daftar <strong>Rute Umum</strong>. Silakan masuk terlebih dahulu untuk mencari jadwal berdasarkan tanggal, memilih kursi, atau mengakses E-Tiket.
                 </p>
 
                 <form method="POST" action="{{ route('login.attempt') }}" class="space-y-3 mt-5">

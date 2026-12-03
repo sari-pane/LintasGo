@@ -20,7 +20,7 @@
         <div class="mt-5 text-center text-xs text-ink/75 space-y-2">
             @yield('footer-links')
             <p class="pt-1">
-                <a href="{{ route('home') }}" class="font-semibold text-maroon hover:underline">← Kembali ke Beranda 3D</a>
+                <a href="{{ route('home') }}" class="font-semibold text-maroon hover:underline">← Kembali ke Beranda</a>
             </p>
         </div>
     </div>

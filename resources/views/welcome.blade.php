@@ -6,79 +6,10 @@
 <div class="relative z-10 min-h-screen flex flex-col">
 
     <!-- TOP NAVIGATION -->
-    <header class="sticky top-0 z-40 bg-cream/95 border-b border-gold/30 backdrop-blur-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5 group shrink-0">
-                <span class="w-10 h-10 rounded-xl bg-maroon text-cream font-display text-xl flex items-center justify-center shadow-sm group-hover:bg-vred transition">L</span>
-                <div>
-                    <span class="font-display text-xl text-maroon leading-none block">LintasGo</span>
-                    <span class="text-[10px] font-semibold uppercase tracking-wider text-ink/60">Travel Jawa Timur</span>
-                </div>
-            </a>
-
-            <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-ink">
-                <a href="#cari-jadwal" class="hover:text-maroon transition">Cari Jadwal</a>
-                <a href="#rute-umum" class="hover:text-maroon transition">Rute & Tarif</a>
-                <a href="#jadwal-tersedia" class="hover:text-maroon transition">Jadwal & Kursi 3D</a>
-                @auth
-                    @if (auth()->user()->isPassenger())
-                        <a href="{{ route('pemesanan.index') }}" class="hover:text-maroon transition">Pesanan Saya</a>
-                        <a href="{{ route('tiket.index') }}" class="hover:text-maroon transition">E-Tiket</a>
-                    @elseif (auth()->user()->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="text-maroon font-bold hover:underline">Panel Admin</a>
-                    @endif
-                @endauth
-            </nav>
-
-            <div class="flex items-center gap-2.5 shrink-0">
-                @auth
-                    @if (auth()->user()->isPassenger())
-                        <a href="{{ route('profil.show') }}" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-gold/35 text-xs font-semibold text-ink hover:border-maroon transition">
-                            <span class="w-2 h-2 rounded-full bg-maroon"></span>
-                            <span>{{ auth()->user()->name }}</span>
-                        </a>
-                        <a href="{{ route('jadwal.index') }}" class="px-4 py-2 rounded-full bg-maroon hover:bg-vred text-cream text-xs font-semibold shadow-sm transition">
-                            Dashboard
-                        </a>
-                    @else
-                        <a href="{{ route('admin.dashboard') }}" class="px-4 py-2 rounded-full bg-maroon hover:bg-vred text-cream text-xs font-semibold shadow-sm transition">
-                            Portal Admin
-                        </a>
-                    @endif
-                    <form method="POST" action="{{ auth()->user()->isAdmin() ? route('admin.logout') : route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit" class="px-3.5 py-2 rounded-full bg-white border border-gold/40 text-xs font-semibold text-vred hover:bg-red-50 transition cursor-pointer">
-                            Keluar
-                        </button>
-                    </form>
-                @else
-                    <button type="button" onclick="openLoginModal()" class="px-4 py-2 rounded-full bg-white border border-gold/40 text-xs font-semibold text-ink hover:border-maroon transition cursor-pointer">
-                        Masuk
-                    </button>
-                    <a href="{{ route('register') }}" class="px-4 py-2 rounded-full bg-maroon hover:bg-vred text-cream text-xs font-semibold shadow-sm transition">
-                        Daftar
-                    </a>
-                @endauth
-            </div>
-        </div>
-
-        <!-- Mobile Quick Nav -->
-        <div class="md:hidden border-t border-gold/20 px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs font-semibold text-ink">
-            <a href="#cari-jadwal" class="shrink-0 hover:text-maroon">Cari Jadwal</a>
-            <a href="#rute-umum" class="shrink-0 hover:text-maroon">Rute</a>
-            <a href="#jadwal-tersedia" class="shrink-0 hover:text-maroon">Jadwal & 3D</a>
-            @auth
-                @if (auth()->user()->isPassenger())
-                    <a href="{{ route('pemesanan.index') }}" class="shrink-0 hover:text-maroon">Pesanan Saya</a>
-                    <a href="{{ route('tiket.index') }}" class="shrink-0 hover:text-maroon">E-Tiket</a>
-                    <a href="{{ route('profil.show') }}" class="shrink-0 hover:text-maroon">Profil</a>
-                @endif
-            @endauth
-        </div>
-    </header>
+       @include('partials.navbar')
 
     <!-- HERO SECTION -->
-    <section id="cari-jadwal" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-6">
+   <section id="jadwal" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-6 space-y-6">
         <div class="rounded-3xl bg-maroon text-cream p-7 sm:p-10 lg:p-12 shadow-lg border border-gold/30 relative overflow-hidden">
             <div class="max-w-2xl space-y-4">
                 <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cream/15 border border-cream/25 text-[11px] font-semibold uppercase tracking-wider text-cream">
@@ -88,7 +19,7 @@
                     Pilih kursimu sendiri, berangkat tepat waktu tanpa antre.
                 </h1>
                 <p class="text-sm sm:text-base text-cream/90 leading-relaxed max-w-xl">
-                    Periksa rute aktif, pantau ketersediaan kursi secara langsung lewat pratinjau kabin 3D, lalu pesan dan dapatkan E-Tiket QR resmi LintasGo.
+                    Periksa rute aktif, pantau ketersediaan kursi secara langsung lewat pratinjau kabin, lalu pesan dan dapatkan E-Tiket QR resmi LintasGo.
                 </p>
                 <div class="pt-2 flex flex-wrap items-center gap-3 text-xs">
                     @auth
@@ -142,11 +73,9 @@
                 </div>
             </form>
         </div>
-    </section>
 
-    <!-- JADWAL TERSEDIA & PRATINJAU 3D -->
-    <section id="jadwal-tersedia" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-        <div class="flex flex-wrap items-end justify-between gap-3">
+        <!-- DAFTAR JADWAL -->
+        <div id="jadwal-tersedia" class="flex flex-wrap items-end justify-between gap-3 pt-2">
             <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-maroon">Jadwal Keberangkatan Aktif</span>
                 <h2 class="font-display text-2xl sm:text-3xl text-ink mt-0.5">Jadwal & Ketersediaan Kursi</h2>
@@ -256,8 +185,8 @@
                 </div>
                 <div class="p-4 rounded-2xl bg-cream/60 border border-gold/25 space-y-1.5">
                     <span class="inline-flex w-7 h-7 rounded-lg bg-maroon text-cream font-bold items-center justify-center">2</span>
-                    <h3 class="font-bold text-ink text-sm">Pilih Kursi 3D</h3>
-                    <p class="text-ink/70 leading-relaxed">Masuk dengan akun atau Google, lalu pilih hingga 3 kursi pada kabin 3D interaktif.</p>
+                    <h3 class="font-bold text-ink text-sm">Pilih Kursi</h3>
+                    <p class="text-ink/70 leading-relaxed">Masuk dengan akun atau Google, lalu pilih hingga 3 kursi pada kabin interaktif.</p>
                 </div>
                 <div class="p-4 rounded-2xl bg-cream/60 border border-gold/25 space-y-1.5">
                     <span class="inline-flex w-7 h-7 rounded-lg bg-maroon text-cream font-bold items-center justify-center">3</span>
@@ -278,7 +207,7 @@
         <div class="bg-cream rounded-3xl border border-gold/50 max-w-3xl w-full p-5 sm:p-6 shadow-2xl space-y-4">
             <div class="flex items-start justify-between gap-3">
                 <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-maroon">Pratinjau Kabin 3D Live</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-maroon">Pratinjau Kabin Live</span>
                     <h3 id="preview-modal-title" class="font-display text-2xl text-ink">Kabinet Armada</h3>
                     <p id="preview-modal-subtitle" class="text-xs text-ink/70"></p>
                 </div>
@@ -292,7 +221,7 @@
                         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#68967B] inline-block"></span> Tersedia</span>
                         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#9E968E] inline-block"></span> Terisi</span>
                     </div>
-                    <span class="bg-white/95 px-3 py-1 rounded-full border border-gold/30 text-[11px] text-ink/75 pointer-events-auto">Seret untuk memutar kabin 3D</span>
+                    <span class="bg-white/95 px-3 py-1 rounded-full border border-gold/30 text-[11px] text-ink/75 pointer-events-auto">Seret untuk memutar kabin</span>
                 </div>
             </div>
 

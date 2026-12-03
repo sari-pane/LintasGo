@@ -77,7 +77,7 @@
 
                                 @if ($bs->ticket)
                                     <a href="{{ route('tiket.show', $bs->ticket) }}" class="px-4 py-2 rounded-2xl bg-maroon hover:bg-vred text-cream font-bold shadow transition">
-                                        🎫 Lihat E-Tiket 3D ({{ $bs->ticket->ticket_code }})
+                                        🎫 Lihat E-Tiket ({{ $bs->ticket->ticket_code }})
                                     </a>
                                 @else
                                     <span class="text-ink/55 font-semibold">E-Tiket terbit setelah verifikasi pembayaran</span>
@@ -129,12 +129,12 @@
             @elseif ($booking->status === 'waiting_verification')
                 <div class="p-4 rounded-2xl bg-mist/60 border border-dusk/40 text-xs text-ink space-y-1">
                     <p class="font-bold">Bukti Sedang Diverifikasi</p>
-                    <p class="text-ink/75">Admin sedang memeriksa bukti pembayaran Anda. E-Tiket 3D akan terbit otomatis setelah disetujui.</p>
+                    <p class="text-ink/75">Admin sedang memeriksa bukti pembayaran Anda. E-Tiket akan terbit otomatis setelah disetujui.</p>
                 </div>
             @elseif ($booking->status === 'confirmed')
                 <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
                     <p class="font-bold">✓ Pemesanan Terkonfirmasi</p>
-                    <p>Klik tombol <strong>Lihat E-Tiket 3D</strong> pada daftar penumpang untuk menampilkan Boarding Pass & QR Check-In.</p>
+                    <p>Klik tombol <strong>Lihat E-Tiket</strong> pada daftar penumpang untuk menampilkan Boarding Pass & QR Check-In.</p>
                 </div>
             @endif
 

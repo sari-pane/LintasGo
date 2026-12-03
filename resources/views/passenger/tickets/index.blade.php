@@ -1,10 +1,10 @@
 @extends('layouts.passenger', [
-    'title' => 'E-Tiket 3D Saya — LintasGo',
+    'title' => 'E-Tiket Saya — LintasGo',
     'backdropPhoto' => 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=80',
 ])
 
 @section('header-greeting', 'E-Tiket Boarding Pass Anda')
-@section('header-subtext', 'Klik kartu tiket untuk membuka E-Tiket 3D Hologram dan QR Code Check-In.')
+@section('header-subtext', 'Klik kartu tiket untuk membuka E-Tiket Hologram dan QR Code Check-In.')
 
 @section('main-content')
     <div class="soft-card rounded-[2.2rem] p-5 sm:p-6 border-2 border-white/85">
@@ -48,7 +48,7 @@
                         </div>
 
                         <div class="pt-2 border-t border-gold/20 flex items-center justify-between text-xs font-bold text-maroon">
-                            <span>Buka E-Tiket 3D Hologram</span>
+                            <span>Buka E-Tiket Hologram</span>
                             <span>→</span>
                         </div>
                     </a>

@@ -19,7 +19,7 @@
 
             <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0 text-xs font-semibold">
                 <a href="{{ route('admin.dashboard') }}" class="px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 shrink-0 transition {{ request()->routeIs('admin.dashboard') ? 'bg-gradient-to-r from-maroon to-vred text-cream shadow-md' : 'text-ink hover:bg-white' }}">
-                    <span>📖</span> <span>Buku Ledger 3D</span>
+                    <span>📖</span> <span>Buku Ledger</span>
                 </a>
 
                 <div class="hidden lg:block pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-ink/50">Master Data</div>

@@ -4,7 +4,7 @@
 ])
 
 @section('header-greeting', 'Cari & Pilih Jadwal Travel')
-@section('header-subtext', 'Pilih rute tujuan dan tanggal keberangkatan, lalu lanjutkan memilih kursi di kabin 3D.')
+@section('header-subtext', 'Pilih rute tujuan dan tanggal keberangkatan, lalu lanjutkan memilih kursi di kabin.')
 
 @section('main-content')
     <!-- FORM PENCARIAN JADWAL -->

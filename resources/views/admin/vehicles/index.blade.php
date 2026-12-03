@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('page-title', 'Manajemen Armada & Kursi')
-@section('page-subtitle', 'Kelola kendaraan LintasGo beserta konfigurasi fisik kursi untuk kabin 3D.')
+@section('page-subtitle', 'Kelola kendaraan LintasGo beserta konfigurasi fisik kursi untuk kabin.')
 
 @section('admin-content')
     <div class="soft-card rounded-[2.2rem] p-6 border-2 border-white/85">
