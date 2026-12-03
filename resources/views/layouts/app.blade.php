@@ -442,6 +442,35 @@
         });
     </script>
 
+    <!-- COOKIE BANNER -->
+    <div id="cookie-banner" class="hidden fixed bottom-4 right-4 left-4 md:left-auto md:max-w-sm z-50 soft-card rounded-2xl p-4 border border-gold/40 shadow-xl no-print">
+        <p class="text-xs text-ink/80 leading-relaxed">
+            <strong>LintasGo</strong> menggunakan cookie untuk menjaga sesi login dan keamanan transaksi pemesanan tiket Anda.
+        </p>
+        <div class="flex items-center justify-end gap-2 mt-3">
+            <button type="button" onclick="saveCookieConsent('essential')" class="px-3 py-1.5 rounded-xl bg-white border border-gold/40 text-xs font-semibold text-ink hover:bg-mist transition cursor-pointer">
+                Esensial Saja
+            </button>
+            <button type="button" onclick="saveCookieConsent('all')" class="px-4 py-1.5 rounded-xl bg-maroon text-cream text-xs font-semibold hover:bg-vred transition cursor-pointer">
+                Setuju
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const COOKIE_KEY = 'lintasgo_consent';
+
+        function saveCookieConsent(val) {
+            document.cookie = `${COOKIE_KEY}=${val}; max-age=${60 * 60 * 24 * 180}; path=/; SameSite=Lax`;
+            document.getElementById('cookie-banner')?.classList.add('hidden');
+            if (typeof showToast === 'function') showToast('Preferensi cookie disimpan.', 'success');
+        }
+
+        if (!document.cookie.split('; ').some(row => row.startsWith(`${COOKIE_KEY}=`))) {
+            document.getElementById('cookie-banner')?.classList.remove('hidden');
+        }
+    </script>
+
     @stack('scripts')
 </body>
 </html>
