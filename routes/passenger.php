@@ -28,6 +28,9 @@ Route::middleware(['auth', 'passenger'])->group(function () {
     // Tickets
     Route::get('/tiket', [TicketController::class, 'index'])->name('tiket.index');
     Route::get('/tiket/{ticket}', [TicketController::class, 'show'])->name('tiket.show');
+    Route::post('/tiket/{ticket}/check-in', [TicketController::class, 'checkIn'])
+        ->middleware('throttle:10,1')
+        ->name('tiket.check-in');
 
     // Profile
     Route::get('/profil', [ProfileController::class, 'show'])->name('profil.show');
