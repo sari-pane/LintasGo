@@ -1,0 +1,100 @@
+
+  GET|HEAD  / ............................................................ home › HomeController@index
+  GET|HEAD  admin/armada .......................... admin.armada.index › Admin\VehicleController@index
+  POST      admin/armada .......................... admin.armada.store › Admin\VehicleController@store
+  GET|HEAD  admin/armada/create ................. admin.armada.create › Admin\VehicleController@create
+  GET|HEAD  admin/armada/{vehicle} .................. admin.armada.show › Admin\VehicleController@show
+  PUT       admin/armada/{vehicle} .............. admin.armada.update › Admin\VehicleController@update
+  DELETE    admin/armada/{vehicle} ............ admin.armada.destroy › Admin\VehicleController@destroy
+  GET|HEAD  admin/armada/{vehicle}/edit ............. admin.armada.edit › Admin\VehicleController@edit
+  POST      admin/armada/{vehicle}/kursi admin.armada.kursi.store › Admin\VehicleController@storeSeat
+  DELETE    admin/armada/{vehicle}/kursi/{seat} admin.armada.kursi.destroy › Admin\VehicleController@…
+  GET|HEAD  admin/bookings ...................... admin.bookings.index › Admin\BookingController@index
+  GET|HEAD  admin/bookings/{booking} .............. admin.bookings.show › Admin\BookingController@show
+  GET|HEAD  admin/check-in ...................... admin.check-in.index › Admin\CheckInController@index
+  POST      admin/check-in .................. admin.check-in.process › Admin\CheckInController@process
+  GET|HEAD  admin/checkin ........................ admin.checkin.index › Admin\CheckInController@index
+  POST      admin/checkin .................... admin.checkin.process › Admin\CheckInController@process
+  GET|HEAD  admin/dashboard ........................ admin.dashboard › Admin\DashboardController@index
+  GET|HEAD  admin/drivers ......................... admin.drivers.index › Admin\DriverController@index
+  GET|HEAD  admin/jadwal ......................... admin.jadwal.index › Admin\ScheduleController@index
+  POST      admin/jadwal ......................... admin.jadwal.store › Admin\ScheduleController@store
+  GET|HEAD  admin/jadwal/create ................ admin.jadwal.create › Admin\ScheduleController@create
+  GET|HEAD  admin/jadwal/{schedule} ................ admin.jadwal.show › Admin\ScheduleController@show
+  PUT       admin/jadwal/{schedule} ............ admin.jadwal.update › Admin\ScheduleController@update
+  DELETE    admin/jadwal/{schedule} .......... admin.jadwal.destroy › Admin\ScheduleController@destroy
+  GET|HEAD  admin/jadwal/{schedule}/edit ........... admin.jadwal.edit › Admin\ScheduleController@edit
+  GET|HEAD  admin/laporan ......................... admin.laporan.index › Admin\ReportController@index
+  GET|HEAD  admin/login ......................... admin.login › Auth\AdminAuthController@showLoginForm
+  POST      admin/login ......................... admin.login.attempt › Auth\AdminAuthController@login
+  POST      admin/logout .............................. admin.logout › Auth\AdminAuthController@logout
+  GET|HEAD  admin/manifest ..................... admin.manifest.index › Admin\ManifestController@index
+  GET|HEAD  admin/manifest/{schedule} ............ admin.manifest.show › Admin\ManifestController@show
+  GET|HEAD  admin/payments .......... admin.payments.index › Admin\PaymentVerificationController@index
+  GET|HEAD  admin/payments/{payment} .. admin.payments.show › Admin\PaymentVerificationController@show
+  GET|HEAD  admin/payments/{payment}/proof admin.payments.proof › Admin\PaymentVerificationController…
+  POST      admin/payments/{payment}/verify admin.payments.verify › Admin\PaymentVerificationControll…
+  GET|HEAD  admin/pembayaran ...... admin.pembayaran.index › Admin\PaymentVerificationController@index
+  GET|HEAD  admin/pembayaran/{payment} admin.pembayaran.show › Admin\PaymentVerificationController@sh…
+  GET|HEAD  admin/pembayaran/{payment}/proof admin.pembayaran.proof › Admin\PaymentVerificationContro…
+  POST      admin/pembayaran/{payment}/verify admin.pembayaran.verify › Admin\PaymentVerificationCont…
+  GET|HEAD  admin/pemesanan .................... admin.pemesanan.index › Admin\BookingController@index
+  GET|HEAD  admin/pemesanan/{booking} ............ admin.pemesanan.show › Admin\BookingController@show
+  GET|HEAD  admin/routes ............................ admin.routes.index › Admin\RouteController@index
+  GET|HEAD  admin/rute ................................ admin.rute.index › Admin\RouteController@index
+  POST      admin/rute ................................ admin.rute.store › Admin\RouteController@store
+  GET|HEAD  admin/rute/create ....................... admin.rute.create › Admin\RouteController@create
+  PUT       admin/rute/{route} ...................... admin.rute.update › Admin\RouteController@update
+  DELETE    admin/rute/{route} .................... admin.rute.destroy › Admin\RouteController@destroy
+  GET|HEAD  admin/rute/{route}/edit ..................... admin.rute.edit › Admin\RouteController@edit
+  GET|HEAD  admin/schedules ................... admin.schedules.index › Admin\ScheduleController@index
+  POST      admin/schedules ................... admin.schedules.store › Admin\ScheduleController@store
+  GET|HEAD  admin/schedules/create .......... admin.schedules.create › Admin\ScheduleController@create
+  GET|HEAD  admin/schedules/{schedule} .......... admin.schedules.show › Admin\ScheduleController@show
+  PUT       admin/schedules/{schedule} ...... admin.schedules.update › Admin\ScheduleController@update
+  DELETE    admin/schedules/{schedule} .... admin.schedules.destroy › Admin\ScheduleController@destroy
+  GET|HEAD  admin/schedules/{schedule}/edit ..... admin.schedules.edit › Admin\ScheduleController@edit
+  GET|HEAD  admin/sopir ............................. admin.sopir.index › Admin\DriverController@index
+  POST      admin/sopir ............................. admin.sopir.store › Admin\DriverController@store
+  GET|HEAD  admin/sopir/create .................... admin.sopir.create › Admin\DriverController@create
+  PUT       admin/sopir/{driver} .................. admin.sopir.update › Admin\DriverController@update
+  DELETE    admin/sopir/{driver} ................ admin.sopir.destroy › Admin\DriverController@destroy
+  GET|HEAD  admin/sopir/{driver}/edit ................. admin.sopir.edit › Admin\DriverController@edit
+  GET|HEAD  admin/vehicles ...................... admin.vehicles.index › Admin\VehicleController@index
+  GET|HEAD  auth/google ............................. auth.google › Auth\GoogleAuthController@redirect
+  GET|HEAD  auth/google/callback ........... auth.google.callback › Auth\GoogleAuthController@callback
+  GET|HEAD  jadwal ................................. jadwal.index › Passenger\ScheduleController@index
+  GET|HEAD  jadwal/cari .......................... jadwal.search › Passenger\ScheduleController@search
+  GET|HEAD  jadwal/{schedule} ................... jadwal.show › Passenger\ScheduleController@showSeats
+  GET|HEAD  jadwal/{schedule}/pesan ............ jadwal.pesan › Passenger\ScheduleController@showSeats
+  GET|HEAD  login ................................. login › Auth\PassengerAuthController@showLoginForm
+  POST      login ................................. login.attempt › Auth\PassengerAuthController@login
+  POST      logout ...................................... logout › Auth\PassengerAuthController@logout
+  GET|HEAD  passenger/bookings ........ passenger.bookings.index › Passenger\BookingController@history
+  POST      passenger/bookings .......... passenger.bookings.store › Passenger\BookingController@store
+  GET|HEAD  passenger/bookings/{booking} .. passenger.bookings.show › Passenger\BookingController@show
+  POST      passenger/bookings/{booking}/cancel passenger.bookings.cancel › Passenger\BookingControll…
+  GET|HEAD  passenger/bookings/{booking}/payment passenger.payments.show › Passenger\PaymentControlle…
+  POST      passenger/bookings/{booking}/payment passenger.payments.upload › Passenger\PaymentControl…
+  GET|HEAD  passenger/dashboard ............. passenger.dashboard › Passenger\ScheduleController@index
+  GET|HEAD  passenger/schedules ....... passenger.schedules.index › Passenger\ScheduleController@index
+  GET|HEAD  passenger/schedules/search passenger.schedules.search › Passenger\ScheduleController@sear…
+  GET|HEAD  passenger/schedules/{schedule}/seats passenger.schedules.seats › Passenger\ScheduleContro…
+  GET|HEAD  passenger/tickets ............. passenger.tickets.index › Passenger\TicketController@index
+  GET|HEAD  passenger/tickets/{ticket} ...... passenger.tickets.show › Passenger\TicketController@show
+  GET|HEAD  pemesanan .......................... pemesanan.index › Passenger\BookingController@history
+  POST      pemesanan ............................ pemesanan.store › Passenger\BookingController@store
+  GET|HEAD  pemesanan/{booking} .................... pemesanan.show › Passenger\BookingController@show
+  POST      pemesanan/{booking}/batal ........... pemesanan.batal › Passenger\BookingController@cancel
+  GET|HEAD  pemesanan/{booking}/bayar ............. pemesanan.bayar › Passenger\PaymentController@show
+  POST      pemesanan/{booking}/bayar pemesanan.bayar.store › Passenger\PaymentController@uploadProof
+  GET|HEAD  profil .................................... profil.show › Passenger\ProfileController@show
+  PUT       profil ................................ profil.update › Passenger\ProfileController@update
+  GET|HEAD  register ........................ register › Auth\PassengerAuthController@showRegisterForm
+  POST      register ........................ register.attempt › Auth\PassengerAuthController@register
+  GET|HEAD  review-armada ........................................... armada.review › routes/web.php:8
+  GET|HEAD  tiket ..................................... tiket.index › Passenger\TicketController@index
+  GET|HEAD  tiket/{ticket} .............................. tiket.show › Passenger\TicketController@show
+
+                                                                                   Showing [96] routes
+
