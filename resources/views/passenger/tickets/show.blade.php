@@ -6,6 +6,84 @@
 @section('header-greeting', 'Boarding Pass LintasGo')
 @section('header-subtext', 'Arahkan kursor untuk efek hologram atau klik kartu untuk membalik dan melakukan check-in.')
 
+@push('styles')
+    <style>
+        .qr-scan-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .qr-scan-frame {
+            position: relative;
+            width: 75%;
+            height: 75%;
+            border-radius: 0.75rem;
+            box-shadow: 0 0 0 9999px rgba(50, 27, 30, 0.56);
+            overflow: hidden;
+        }
+        .qr-corner {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-color: #F9F4E4;
+            border-style: solid;
+            border-width: 0;
+        }
+        .qr-corner-tl {
+            top: 0;
+            left: 0;
+            border-top-width: 3px;
+            border-left-width: 3px;
+            border-top-left-radius: 0.75rem;
+        }
+        .qr-corner-tr {
+            top: 0;
+            right: 0;
+            border-top-width: 3px;
+            border-right-width: 3px;
+            border-top-right-radius: 0.75rem;
+        }
+        .qr-corner-bl {
+            bottom: 0;
+            left: 0;
+            border-bottom-width: 3px;
+            border-left-width: 3px;
+            border-bottom-left-radius: 0.75rem;
+        }
+        .qr-corner-br {
+            bottom: 0;
+            right: 0;
+            border-bottom-width: 3px;
+            border-right-width: 3px;
+            border-bottom-right-radius: 0.75rem;
+        }
+        .qr-scan-line {
+            position: absolute;
+            left: 8%;
+            right: 8%;
+            height: 2px;
+            top: 8%;
+            background: linear-gradient(90deg, transparent, #F9F4E4, transparent);
+            box-shadow: 0 0 8px rgba(249, 244, 228, 0.85);
+            animation: qrScanSweep 2s ease-in-out infinite alternate;
+        }
+        @keyframes qrScanSweep {
+            0% { top: 8%; }
+            100% { top: calc(92% - 2px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .qr-scan-line {
+                animation: none;
+                top: 50%;
+                transform: translateY(-50%);
+            }
+        }
+    </style>
+@endpush
+
 @section('main-content')
     @php
         $bs = $ticket->bookingSeat;
@@ -60,7 +138,7 @@
         </div>
 
         <!-- HOLOGRAPHIC FLIP E-TICKET -->
-        <div class="ticket-perspective w-full max-w-md h-[560px] cursor-pointer" id="ticket-tilt-box">
+        <div class="ticket-perspective w-full max-w-md h-[600px] cursor-pointer" id="ticket-tilt-box">
             <div class="ticket-card-inner" id="ticket-inner-card">
 
                 <!-- SISI DEPAN TIKET -->
@@ -176,20 +254,35 @@
                                 </p>
                             </div>
 
-                            <div id="qr-video-wrapper" class="hidden w-full flex flex-col items-center gap-2" data-no-flip>
-                                <video id="qr-video" class="w-full h-52 object-cover rounded-2xl bg-ink border border-gold/40 shadow-inner" playsinline muted data-no-flip></video>
+                            <div id="qr-video-wrapper" class="hidden relative mx-auto overflow-hidden rounded-2xl border border-gold/40 bg-ink shadow-inner aspect-square" style="width: min(100%, 300px);" data-no-flip>
+                                <video id="qr-video" class="w-full h-full object-cover block" playsinline muted data-no-flip></video>
+                                <div class="qr-scan-overlay" aria-hidden="true" data-no-flip>
+                                    <div class="qr-scan-frame">
+                                        <span class="qr-corner qr-corner-tl"></span>
+                                        <span class="qr-corner qr-corner-tr"></span>
+                                        <span class="qr-corner qr-corner-bl"></span>
+                                        <span class="qr-corner qr-corner-br"></span>
+                                        <span class="qr-scan-line"></span>
+                                    </div>
+                                </div>
                                 <canvas id="qr-canvas" class="hidden"></canvas>
                             </div>
 
-                            <div id="checkin-status" class="hidden w-full px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-center border" data-no-flip></div>
+                            <p id="camera-active-label" class="hidden text-[11px] font-semibold text-ink/75 text-center" data-no-flip></p>
+
+                            <div id="checkin-status" class="hidden w-full px-3.5 py-2 rounded-2xl text-xs font-semibold text-center border" data-no-flip></div>
 
                             <div class="flex items-center justify-center gap-2 w-full">
                                 <button type="button" id="btn-scan-qr" data-no-flip
                                         class="w-full py-2.5 px-4 rounded-2xl bg-maroon hover:bg-vred text-cream text-xs font-bold shadow transition cursor-pointer">
                                     Scan QR Kendaraan
                                 </button>
+                                <button type="button" id="btn-switch-camera" data-no-flip
+                                        class="hidden w-full py-2.5 px-3 rounded-2xl bg-white border border-gold/40 hover:bg-mist text-ink text-xs font-bold transition cursor-pointer">
+                                    Ganti Kamera
+                                </button>
                                 <button type="button" id="btn-stop-scan" data-no-flip
-                                        class="hidden w-full py-2.5 px-4 rounded-2xl bg-white border border-gold/40 hover:bg-mist text-ink text-xs font-bold transition cursor-pointer">
+                                        class="hidden w-full py-2.5 px-3 rounded-2xl bg-white border border-gold/40 hover:bg-mist text-ink text-xs font-bold transition cursor-pointer">
                                     Tutup Kamera
                                 </button>
                             </div>
@@ -225,6 +318,8 @@
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <script>
+        const SCAN_FRACTION = 0.75;
+
         let ticketFlipped = false;
         let mediaStream = null;
         let isScanning = false;
@@ -232,6 +327,8 @@
         let scanTimer = null;
         let jsQrPromise = null;
         let passengerQrRendered = false;
+        let currentFacingMode = 'environment';
+        let cameraRequestToken = 0;
 
         const checkInUrl = @json(route('tiket.check-in', $ticket));
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -255,22 +352,27 @@
             const box = document.getElementById('checkin-status');
             if (!box) return;
             const classes = {
-                info: 'w-full px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-center border bg-white/90 border-gold/40 text-ink',
-                success: 'w-full px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-center border bg-emerald-50 border-emerald-300 text-emerald-800',
-                error: 'w-full px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-center border bg-red-50 border-vred/40 text-vred',
+                info: 'w-full px-3.5 py-2 rounded-2xl text-xs font-semibold text-center border bg-white/90 border-gold/40 text-ink',
+                success: 'w-full px-3.5 py-2 rounded-2xl text-xs font-semibold text-center border bg-emerald-50 border-emerald-300 text-emerald-800',
+                error: 'w-full px-3.5 py-2 rounded-2xl text-xs font-semibold text-center border bg-red-50 border-vred/40 text-vred',
             };
             box.className = classes[tone] || classes.info;
             box.textContent = message;
         }
 
-        function stopCamera() {
+        function stopMediaStream(stream) {
+            if (!stream) return;
+            stream.getTracks().forEach((track) => track.stop());
+        }
+
+        function clearActiveStreamAndLoop() {
             isScanning = false;
             if (scanTimer) {
                 clearTimeout(scanTimer);
                 scanTimer = null;
             }
             if (mediaStream) {
-                mediaStream.getTracks().forEach((track) => track.stop());
+                stopMediaStream(mediaStream);
                 mediaStream = null;
             }
             const video = document.getElementById('qr-video');
@@ -278,10 +380,102 @@
                 video.pause();
                 video.srcObject = null;
             }
+        }
+
+        function stopCamera() {
+            cameraRequestToken += 1;
+            clearActiveStreamAndLoop();
             document.getElementById('qr-video-wrapper')?.classList.add('hidden');
             document.getElementById('qr-idle-box')?.classList.remove('hidden');
             document.getElementById('btn-stop-scan')?.classList.add('hidden');
+            document.getElementById('btn-switch-camera')?.classList.add('hidden');
+            document.getElementById('camera-active-label')?.classList.add('hidden');
             document.getElementById('btn-scan-qr')?.classList.remove('hidden');
+        }
+
+        function resolveCameraLabel(stream, resolvedMode) {
+            const track = stream?.getVideoTracks()?.[0];
+            const settings = typeof track?.getSettings === 'function' ? track.getSettings() : {};
+            const actualFacing = settings.facingMode || resolvedMode;
+            if (actualFacing === 'environment') {
+                return 'Kamera belakang';
+            }
+            if (actualFacing === 'user') {
+                return 'Kamera depan';
+            }
+            return 'Kamera';
+        }
+
+        function formatCameraError(err) {
+            const name = err?.name || '';
+            if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+                return 'Izin kamera ditolak. Izinkan akses kamera di pengaturan browser Anda.';
+            }
+            if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+                return 'Kamera tidak ditemukan pada perangkat ini.';
+            }
+            if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') {
+                return 'Kamera sedang dipakai aplikasi lain atau tidak dapat dibuka.';
+            }
+            if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') {
+                return 'Kamera dengan mode tersebut tidak tersedia di perangkat ini.';
+            }
+            return 'Gagal membuka kamera. Pastikan perangkat memiliki kamera yang aktif.';
+        }
+
+        async function acquireCameraStream(facingMode, token) {
+            const attempts = [
+                { mode: facingMode, constraint: { video: { facingMode: { exact: facingMode } }, audio: false } },
+                { mode: facingMode, constraint: { video: { facingMode: { ideal: facingMode } }, audio: false } },
+                { mode: null, constraint: { video: true, audio: false } },
+            ];
+
+            let lastError = null;
+            for (const attempt of attempts) {
+                if (token !== cameraRequestToken) {
+                    return { stream: null, resolvedMode: null, cancelled: true };
+                }
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia(attempt.constraint);
+                    if (token !== cameraRequestToken) {
+                        stopMediaStream(stream);
+                        return { stream: null, resolvedMode: null, cancelled: true };
+                    }
+                    return { stream, resolvedMode: attempt.mode, cancelled: false };
+                } catch (err) {
+                    lastError = err;
+                    if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError' || err.name === 'NotReadableError' || err.name === 'TrackStartError')) {
+                        throw err;
+                    }
+                }
+            }
+
+            throw lastError || new Error('Kamera tidak tersedia.');
+        }
+
+        async function updateSwitchCameraVisibility(token) {
+            const switchBtn = document.getElementById('btn-switch-camera');
+            if (!switchBtn) return;
+
+            if (!isScanning || !navigator.mediaDevices || typeof navigator.mediaDevices.enumerateDevices !== 'function') {
+                switchBtn.classList.add('hidden');
+                return;
+            }
+
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                if (token !== cameraRequestToken || !isScanning) {
+                    return;
+                }
+                const videoCount = devices.filter((device) => device.kind === 'videoinput').length;
+                if (videoCount > 1) {
+                    switchBtn.classList.remove('hidden');
+                } else {
+                    switchBtn.classList.add('hidden');
+                }
+            } catch (_) {
+                switchBtn.classList.add('hidden');
+            }
         }
 
         function loadJsQr() {
@@ -376,8 +570,8 @@
             isSubmitting = false;
         }
 
-        async function startScanner() {
-            if (isScanning || isSubmitting) return;
+        async function startScanner(facingMode = 'environment') {
+            if (isSubmitting) return;
 
             if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
                 setStatus('Kamera tidak didukung di peramban ini. Gunakan QR tiket untuk petugas.', 'error');
@@ -388,51 +582,98 @@
             const canvas = document.getElementById('qr-canvas');
             if (!video || !canvas) return;
 
+            cameraRequestToken += 1;
+            const token = cameraRequestToken;
+            currentFacingMode = facingMode;
+
+            clearActiveStreamAndLoop();
+            document.getElementById('btn-switch-camera')?.classList.add('hidden');
+            document.getElementById('camera-active-label')?.classList.add('hidden');
             setStatus('Membuka kamera...', 'info');
 
             try {
                 const detector = await getBarcodeDetector();
+                if (token !== cameraRequestToken) return;
+
                 if (!detector) {
                     setStatus('Menyiapkan pemindai QR...', 'info');
                     await loadJsQr();
+                    if (token !== cameraRequestToken) return;
                 }
 
-                mediaStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: 'environment' } },
-                    audio: false,
-                });
+                const { stream, resolvedMode, cancelled } = await acquireCameraStream(facingMode, token);
+                if (cancelled || !stream || token !== cameraRequestToken) {
+                    stopMediaStream(stream);
+                    return;
+                }
 
-                video.srcObject = mediaStream;
+                mediaStream = stream;
+                const videoTrack = stream.getVideoTracks()[0];
+                if (videoTrack) {
+                    videoTrack.addEventListener('ended', () => {
+                        if (mediaStream === stream && isScanning && !isSubmitting) {
+                            stopCamera();
+                            setStatus('Kamera terputus. Periksa sambungan kamera dan coba lagi.', 'error');
+                        }
+                    });
+                }
+
+                video.srcObject = stream;
                 await video.play();
+
+                if (token !== cameraRequestToken) {
+                    if (mediaStream === stream) {
+                        clearActiveStreamAndLoop();
+                    } else {
+                        stopMediaStream(stream);
+                    }
+                    return;
+                }
 
                 isScanning = true;
                 document.getElementById('qr-idle-box')?.classList.add('hidden');
                 document.getElementById('qr-video-wrapper')?.classList.remove('hidden');
                 document.getElementById('btn-scan-qr')?.classList.add('hidden');
                 document.getElementById('btn-stop-scan')?.classList.remove('hidden');
-                setStatus('Arahkan kamera ke QR kendaraan...', 'info');
+
+                const labelEl = document.getElementById('camera-active-label');
+                if (labelEl) {
+                    labelEl.textContent = resolveCameraLabel(stream, resolvedMode);
+                    labelEl.classList.remove('hidden');
+                }
+
+                setStatus('Posisikan QR kendaraan di dalam kotak bingkai...', 'info');
+                updateSwitchCameraVisibility(token);
 
                 const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
                 const scanLoop = async () => {
-                    if (!isScanning || isSubmitting) return;
+                    if (!isScanning || isSubmitting || token !== cameraRequestToken) return;
 
-                    if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+                    if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0 && ctx) {
+                        const vw = video.videoWidth;
+                        const vh = video.videoHeight;
+                        const side = Math.max(1, Math.floor(Math.min(vw, vh) * SCAN_FRACTION));
+                        const sx = Math.floor((vw - side) / 2);
+                        const sy = Math.floor((vh - side) / 2);
+                        const targetSide = Math.min(side, 640);
+
+                        canvas.width = targetSide;
+                        canvas.height = targetSide;
+                        ctx.drawImage(video, sx, sy, side, side, 0, 0, targetSide, targetSide);
+
                         let decoded = null;
 
                         if (detector) {
                             try {
-                                const barcodes = await detector.detect(video);
+                                const barcodes = await detector.detect(canvas);
                                 if (barcodes.length > 0 && barcodes[0].rawValue) {
                                     decoded = barcodes[0].rawValue;
                                 }
                             } catch (_) {
                                 decoded = null;
                             }
-                        } else if (typeof window.jsQR === 'function' && ctx) {
-                            canvas.width = video.videoWidth;
-                            canvas.height = video.videoHeight;
-                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        } else if (typeof window.jsQR === 'function') {
                             const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
                             const result = window.jsQR(imageData.data, imageData.width, imageData.height, {
                                 inversionAttempts: 'dontInvert',
@@ -441,6 +682,8 @@
                                 decoded = result.data;
                             }
                         }
+
+                        if (token !== cameraRequestToken || !isScanning) return;
 
                         if (decoded) {
                             submitCheckIn(decoded);
@@ -453,12 +696,16 @@
 
                 scanLoop();
             } catch (err) {
+                if (token !== cameraRequestToken) return;
                 stopCamera();
-                const msg = err && err.name === 'NotAllowedError'
-                    ? 'Izin kamera ditolak. Izinkan akses kamera atau tampilkan QR tiket untuk petugas.'
-                    : (err && err.message ? err.message : 'Gagal membuka kamera.');
-                setStatus(msg, 'error');
+                setStatus(formatCameraError(err), 'error');
             }
+        }
+
+        function switchCamera() {
+            if (isSubmitting) return;
+            const nextFacing = currentFacingMode === 'environment' ? 'user' : 'environment';
+            startScanner(nextFacing);
         }
 
         function renderPassengerQr() {
@@ -536,7 +783,8 @@
         document.addEventListener('DOMContentLoaded', () => {
             renderPassengerQr();
 
-            document.getElementById('btn-scan-qr')?.addEventListener('click', startScanner);
+            document.getElementById('btn-scan-qr')?.addEventListener('click', () => startScanner('environment'));
+            document.getElementById('btn-switch-camera')?.addEventListener('click', switchCamera);
             document.getElementById('btn-stop-scan')?.addEventListener('click', stopCamera);
 
             const toggleBtn = document.getElementById('btn-toggle-passenger-qr');
