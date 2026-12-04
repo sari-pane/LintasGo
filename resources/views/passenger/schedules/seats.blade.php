@@ -26,13 +26,13 @@
                 <div class="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
                     <div class="soft-card p-1.5 rounded-full flex items-center gap-1 pointer-events-auto">
                         <button type="button" onclick="setCabinCam('top')" id="cam-btn-top" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-maroon text-cream shadow transition cursor-pointer">
-                            ⬇ Tampilan Atas (Denah)
+                            Tampilan Atas (Denah)
                         </button>
                         <button type="button" onclick="setCabinCam('front')" id="cam-btn-front" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-ink hover:bg-white transition cursor-pointer">
-                            👁 Tampilan Depan Kabin
+                            Tampilan Depan Kabin
                         </button>
                         <button type="button" onclick="setCabinCam('side')" id="cam-btn-side" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-ink hover:bg-white transition cursor-pointer">
-                            🚪 Pintu Geser
+                            Pintu Geser
                         </button>
                     </div>
 

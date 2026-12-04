@@ -23,7 +23,7 @@
                 ↻ Balik Kartu (Lihat QR)
             </button>
             <button type="button" onclick="window.print()" class="soft-card px-4 py-2 rounded-full text-xs font-bold text-maroon hover:bg-white transition cursor-pointer">
-                🖨 Cetak Boarding Pass
+                Cetak Boarding Pass
             </button>
         </div>
     </div>

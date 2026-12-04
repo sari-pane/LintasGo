@@ -59,9 +59,9 @@
                             </h3>
 
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink/75">
-                                <span>📅 {{ $booking->schedule->departure_time->locale('id')->isoFormat('D MMM Y • HH:mm') }} WIB</span>
-                                <span>🚐 {{ $booking->schedule->vehicle->brand }}</span>
-                                <span>💺 Kursi: <strong class="text-maroon">{{ $booking->bookingSeats->map(fn($bs) => $bs->seat->seat_number)->join(', ') }}</strong></span>
+                                <span>{{ $booking->schedule->departure_time->locale('id')->isoFormat('D MMM Y • HH:mm') }} WIB</span>
+                                <span>{{ $booking->schedule->vehicle->brand }}</span>
+                                <span>Kursi: <strong class="text-maroon">{{ $booking->bookingSeats->map(fn($bs) => $bs->seat->seat_number)->join(', ') }}</strong></span>
                             </div>
                         </div>
 

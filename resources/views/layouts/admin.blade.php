@@ -19,47 +19,47 @@
 
             <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0 text-xs font-semibold">
                 <a href="{{ route('admin.dashboard') }}" class="px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 shrink-0 transition {{ request()->routeIs('admin.dashboard') ? 'bg-gradient-to-r from-maroon to-vred text-cream shadow-md' : 'text-ink hover:bg-white' }}">
-                    <span>📖</span> <span>Buku Ledger</span>
+                    <span>Buku Ledger</span>
                 </a>
 
                 <div class="hidden lg:block pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-ink/50">Master Data</div>
 
                 <a href="{{ route('admin.rute.index') }}" class="px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 shrink-0 transition {{ request()->routeIs('admin.rute.*', 'admin.routes.*') ? 'bg-gradient-to-r from-maroon to-vred text-cream shadow-md' : 'text-ink hover:bg-white' }}">
-                    <span>🗺️</span> <span>Rute Travel</span>
+                    <span>Rute Travel</span>
                 </a>
 
                 <a href="{{ route('admin.armada.index') }}" class="px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 shrink-0 transition {{ request()->routeIs('admin.armada.*', 'admin.vehicles.*') ? 'bg-gradient-to-r from-maroon to-vred text-cream shadow-md' : 'text-ink hover:bg-white' }}">
-                    <span>🚐</span> <span>Armada & Kursi</span>
+                    <span>Armada & Kursi</span>
                 </a>
 
                 <a href="{{ route('admin.sopir.index') }}" class="px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 shrink-0 transition {{ request()->routeIs('admin.sopir.*', 'admin.drivers.*') ? 'bg-gradient-to-r from-maroon to-vred text-cream shadow-md' : 'text-ink hover:bg-white' }}">
-                    <span>🧑‍✈️</span> <span>Sopir Travel</span>
+                    <span>Sopir Travel</span>
                 </a>
 
                 <a href="{{ route('admin.jadwal.index') }}" class="px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 shrink-0 transition {{ request()->routeIs('admin.jadwal.*', 'admin.schedules.*') ? 'bg-gradient-to-r from-maroon to-vred text-cream shadow-md' : 'text-ink hover:bg-white' }}">
-                    <span>📅</span> <span>Jadwal</span>
+                    <span>Jadwal</span>
                 </a>
 
                 <div class="hidden lg:block pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-ink/50">Operasional</div>
 
                 <a href="{{ route('admin.pembayaran.index') }}" class="px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 shrink-0 transition {{ request()->routeIs('admin.pembayaran.*', 'admin.payments.*') ? 'bg-gradient-to-r from-maroon to-vred text-cream shadow-md' : 'text-ink hover:bg-white' }}">
-                    <span>💳</span> <span>Verifikasi Bayar</span>
+                    <span>Verifikasi Bayar</span>
                 </a>
 
                 <a href="{{ route('admin.pemesanan.index') }}" class="px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 shrink-0 transition {{ request()->routeIs('admin.pemesanan.*', 'admin.bookings.*') ? 'bg-gradient-to-r from-maroon to-vred text-cream shadow-md' : 'text-ink hover:bg-white' }}">
-                    <span>📋</span> <span>Pemesanan</span>
+                    <span>Pemesanan</span>
                 </a>
 
                 <a href="{{ route('admin.checkin.index') }}" class="px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 shrink-0 transition {{ request()->routeIs('admin.checkin.*', 'admin.check-in.*') ? 'bg-gradient-to-r from-maroon to-vred text-cream shadow-md' : 'text-ink hover:bg-white' }}">
-                    <span>🎫</span> <span>Check-In QR</span>
+                    <span>Check-In QR</span>
                 </a>
 
                 <a href="{{ route('admin.manifest.index') }}" class="px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 shrink-0 transition {{ request()->routeIs('admin.manifest.*') ? 'bg-gradient-to-r from-maroon to-vred text-cream shadow-md' : 'text-ink hover:bg-white' }}">
-                    <span>📝</span> <span>Manifest</span>
+                    <span>Manifest</span>
                 </a>
 
                 <a href="{{ route('admin.laporan.index') }}" class="px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 shrink-0 transition {{ request()->routeIs('admin.laporan.*') ? 'bg-gradient-to-r from-maroon to-vred text-cream shadow-md' : 'text-ink hover:bg-white' }}">
-                    <span>📊</span> <span>Laporan</span>
+                    <span>Laporan</span>
                 </a>
             </nav>
         </div>
@@ -83,17 +83,17 @@
     <div class="flex-1 flex flex-col gap-5 min-w-0">
         <header class="flex flex-wrap items-center justify-between gap-4 px-2 pt-1 no-print">
             <div>
-                <h1 class="font-display text-2xl sm:text-3xl text-cream drop-shadow-sm tracking-tight">
+                <h1 class="font-display text-2xl sm:text-3xl text-black tracking-tight">
                     @yield('page-title', 'Buku Pencatatan Hardcover Operasional')
                 </h1>
-                <p class="text-xs sm:text-sm text-cream/90 mt-0.5 drop-shadow-sm">
+                <p class="text-xs sm:text-sm text-black/70 mt-0.5">
                     @yield('page-subtitle', 'Pantau manifest penumpang, verifikasi struk pembayaran, dan kelola jadwal armada LintasGo.')
                 </p>
             </div>
 
             <div class="flex items-center gap-2.5">
                 <a href="{{ route('home') }}" class="soft-card px-4 py-2 rounded-full text-xs font-semibold text-ink hover:text-maroon transition">
-                    🌐 Web Publik
+                    Web Publik
                 </a>
                 <form method="POST" action="{{ route('admin.logout') }}" class="lg:hidden inline">
                     @csrf

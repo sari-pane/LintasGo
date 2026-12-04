@@ -197,7 +197,7 @@
                         <span class="font-bold text-maroon">Rp {{ number_format($latestPending->amount, 0, ',', '.') }}</span>
                     </div>
                     <div class="pt-1">
-                        <a href="{{ route('admin.pembayaran.show', $latestPending) }}" class="text-maroon font-bold hover:underline">🔍 Lihat Bukti Privat & Detail →</a>
+                        <a href="{{ route('admin.pembayaran.show', $latestPending) }}" class="text-maroon font-bold hover:underline">Lihat Bukti Privat & Detail →</a>
                     </div>
 
                     <div id="admin-stamp-layer" class="hidden absolute inset-0 flex items-center justify-center bg-cream/65 backdrop-blur-[1px]">
