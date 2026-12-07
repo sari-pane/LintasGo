@@ -12,6 +12,7 @@
         ['Sopir',             route('admin.sopir.index'),       request()->routeIs('admin.sopir.*', 'admin.drivers.*')],
         ['Jadwal',            route('admin.jadwal.index'),      request()->routeIs('admin.jadwal.*', 'admin.schedules.*')],
         ['Verifikasi Bayar',  route('admin.pembayaran.index'),  request()->routeIs('admin.pembayaran.*', 'admin.payments.*')],
+        ['Rekening & QRIS',   route('admin.rekening.index'),    request()->routeIs('admin.rekening.*')],
         ['Pemesanan',         route('admin.pemesanan.index'),   request()->routeIs('admin.pemesanan.*', 'admin.bookings.*')],
         ['Check-In QR',       route('admin.checkin.index'),     request()->routeIs('admin.checkin.*', 'admin.check-in.*')],
         ['Manifest',          route('admin.manifest.index'),    request()->routeIs('admin.manifest.*')],

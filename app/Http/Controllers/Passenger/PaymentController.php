@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Passenger;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Passenger\UploadPaymentRequest;
 use App\Models\Booking;
+use App\Models\PaymentAccount;
+use App\Services\QrisService;
 use App\Services\BookingService;
 use App\Services\PaymentService;
 use Illuminate\Http\JsonResponse;
@@ -15,12 +17,13 @@ use Illuminate\View\View;
 
 class PaymentController extends Controller
 {
-    public function __construct(
+        public function __construct(
         protected PaymentService $paymentService,
-        protected BookingService $bookingService
+        protected BookingService $bookingService,
+        protected QrisService $qrisService
     ) {}
 
-    public function show(Booking $booking, Request $request): View|JsonResponse
+        public function show(Booking $booking, Request $request): View|JsonResponse
     {
         // Enforce data ownership
         if ($booking->user_id !== Auth::id()) {
@@ -42,7 +45,14 @@ class PaymentController extends Controller
             ]);
         }
 
-        return view('passenger.payments.show', compact('booking'));
+        // Tujuan pembayaran dibaca dari database (dikelola admin), bukan ditulis tetap di view.
+        $bankAccounts = PaymentAccount::query()->active()->bank()->ordered()->get();
+        $qrisAccount = PaymentAccount::activeQris();
+        $qrisPayload = $qrisAccount
+            ? $this->qrisService->payloadForBooking($qrisAccount, $booking)
+            : null;
+
+        return view('passenger.payments.show', compact('booking', 'bankAccounts', 'qrisAccount', 'qrisPayload'));
     }
 
     public function uploadProof(UploadPaymentRequest $request, Booking $booking): RedirectResponse|JsonResponse

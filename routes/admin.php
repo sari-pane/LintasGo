@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\PaymentAccountController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\CheckInController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -80,6 +81,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/pembayaran/{payment}/verify', [PaymentVerificationController::class, 'verify'])->name('pembayaran.verify');
     Route::get('/pembayaran/{payment}/proof', [PaymentVerificationController::class, 'streamProof'])->name('pembayaran.proof');
 
+        // Rekening Bank & QRIS tujuan pembayaran (/admin/rekening)
+    Route::get('/rekening', [PaymentAccountController::class, 'index'])->name('rekening.index');
+    Route::get('/rekening/create', [PaymentAccountController::class, 'create'])->name('rekening.create');
+    Route::post('/rekening', [PaymentAccountController::class, 'store'])->name('rekening.store');
+    Route::get('/rekening/{rekening}/edit', [PaymentAccountController::class, 'edit'])->name('rekening.edit');
+    Route::put('/rekening/{rekening}', [PaymentAccountController::class, 'update'])->name('rekening.update');
+    Route::patch('/rekening/{rekening}/toggle', [PaymentAccountController::class, 'toggle'])->name('rekening.toggle');
+    Route::delete('/rekening/{rekening}', [PaymentAccountController::class, 'destroy'])->name('rekening.destroy');
+    
     // Check-in (/admin/checkin & /admin/check-in)
     Route::get('/checkin', [CheckInController::class, 'index'])->name('checkin.index');
     Route::post('/checkin', [CheckInController::class, 'process'])->name('checkin.process');
