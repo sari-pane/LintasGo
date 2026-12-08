@@ -42,8 +42,8 @@
                 <h2 class="font-display text-2xl sm:text-3xl text-ink mt-0.5">Jadwal & Ketersediaan Kursi</h2>
             </div>
            <a href="{{ route('jadwal.index') }}" class="px-5 py-2.5 rounded-xl bg-maroon hover:bg-vred text-cream text-xs font-bold shadow-md hover:shadow-lg transition">
-    Lihat semua →
-</a>
+                Lihat semua →
+            </a>
         </div>
 
         <div id="public-schedules-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">

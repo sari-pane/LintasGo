@@ -75,10 +75,51 @@
         }
 
         .soft-card {
-            background: rgba(253, 251, 244, 0.93); backdrop-filter: blur(10px);.
+            background: rgba(253, 251, 244, 0.93); backdrop-filter: blur(10px);
             border: 1px solid rgba(199, 143, 118, 0.35);
             box-shadow: 0 12px 28px -10px rgba(50, 27, 30, 0.10);
         }
+
+                /* ===== Komponen UI seragam (dipakai ulang di semua halaman) ===== */
+        .panel { border-radius: 2rem; }
+        .panel-sm { border-radius: 1.5rem; }
+
+        .field-label { display: block; margin-bottom: 0.375rem; font-size: 0.75rem; font-weight: 600; color: var(--color-ink); }
+        .field-input {
+            width: 100%; padding: 0.625rem 1rem; border-radius: 1rem;
+            background: #fff; border: 1px solid rgba(199, 143, 118, 0.4);
+            font-size: 0.875rem; color: var(--color-ink);
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .field-input::placeholder { color: rgba(50, 27, 30, 0.4); }
+        .field-input:focus { outline: none; border-color: var(--color-maroon); box-shadow: 0 0 0 3px rgba(122, 27, 45, 0.12); }
+        .field-input.is-invalid { border-color: var(--color-vred); }
+        .field-hint { margin-top: 0.25rem; font-size: 0.6875rem; color: rgba(50, 27, 30, 0.6); }
+        .field-error { margin-top: 0.25rem; font-size: 0.75rem; color: var(--color-vred); }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+            padding: 0.625rem 1.25rem; border-radius: 9999px;
+            font-size: 0.75rem; font-weight: 700; line-height: 1.25; cursor: pointer;
+            transition: background-color .2s, color .2s, box-shadow .2s, opacity .2s;
+        }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-block { display: flex; width: 100%; padding-top: 0.875rem; padding-bottom: 0.875rem; border-radius: 1rem; font-size: 0.875rem; }
+        .btn-primary { background: var(--color-maroon); color: var(--color-cream); box-shadow: 0 8px 18px -8px rgba(122, 27, 45, 0.55); }
+        .btn-primary:hover:not(:disabled) { background: var(--color-vred); }
+        .btn-ghost { background: #fff; color: var(--color-ink); border: 1px solid rgba(199, 143, 118, 0.4); }
+        .btn-ghost:hover:not(:disabled) { color: var(--color-maroon); border-color: var(--color-maroon); }
+        .btn-danger-soft { background: #fef2f2; color: var(--color-vred); }
+        .btn-danger-soft:hover:not(:disabled) { background: var(--color-vred); color: var(--color-cream); }
+        .btn-sm { padding: 0.375rem 0.75rem; border-radius: 0.75rem; }
+
+        .badge { display: inline-flex; align-items: center; padding: 0.125rem 0.625rem; border-radius: 9999px; font-size: 0.625rem; font-weight: 700; }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-muted { background: rgba(50, 27, 30, 0.1); color: rgba(50, 27, 30, 0.6); }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-brand { background: var(--color-maroon); color: var(--color-cream); }
+
+        .qr-box { display: block; max-width: 100%; background: #fff; border: 1px solid rgba(199, 143, 118, 0.4); border-radius: 1rem; padding: 0.25rem; overflow: hidden; }
 
         .organic-frame {
             border-radius: 2rem;
@@ -469,6 +510,41 @@
         if (!document.cookie.split('; ').some(row => row.startsWith(`${COOKIE_KEY}=`))) {
             document.getElementById('cookie-banner')?.classList.remove('hidden');
         }
+    </script>
+
+    <script>
+        // Tombol lihat/sembunyikan password untuk semua input type="password"
+        (function () {
+            const EYE = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+            const EYE_OFF = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+
+            function addToggle(input) {
+                if (input.dataset.pwToggle) return;
+                input.dataset.pwToggle = '1';
+
+                const wrap = document.createElement('div');
+                wrap.className = 'relative w-full';
+                input.parentNode.insertBefore(wrap, input);
+                wrap.appendChild(input);
+                input.style.paddingRight = '2.75rem';
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'absolute inset-y-0 right-0 px-3.5 flex items-center text-ink/50 hover:text-maroon transition cursor-pointer';
+                btn.setAttribute('aria-label', 'Tampilkan kata sandi');
+                btn.innerHTML = EYE;
+                wrap.appendChild(btn);
+
+                btn.addEventListener('click', function () {
+                    const show = input.type === 'password';
+                    input.type = show ? 'text' : 'password';
+                    btn.innerHTML = show ? EYE_OFF : EYE;
+                    btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+                });
+            }
+
+            document.querySelectorAll('input[type="password"]').forEach(addToggle);
+        })();
     </script>
 
     @stack('scripts')

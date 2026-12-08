@@ -168,9 +168,11 @@
                         <div class="flex flex-col items-center shrink-0">
                             <span class="text-[10px] font-bold text-maroon mb-1">{{ $route->estimated_duration }}</span>
                             <div class="flex items-center gap-1">
-                                <span class="w-2 h-2 rounded-full bg-maroon"></span>
-                                <span class="w-10 h-0.5 bg-gold"></span>
-                                <span class="text-maroon text-sm">🚐</span>
+                                <div class="flex items-center gap-1">
+                                    <span class="w-2 h-2 rounded-full bg-maroon"></span>
+                                    <span class="w-10 h-0.5 bg-gold"></span>
+                                    <span class="w-2 h-2 rounded-full border-2 border-maroon bg-white"></span>
+                                </div>
                             </div>
                         </div>
                         <div class="text-right">
