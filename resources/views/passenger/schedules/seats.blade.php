@@ -96,8 +96,19 @@
             </div>
 
             <div class="text-xs">
-                <label class="block font-semibold text-ink mb-1">Catatan Penjemputan / Perjalanan (Opsional)</label>
-                <textarea name="notes" rows="2" placeholder="Contoh: Jemput di depan stasiun / butuh bagasi ekstra" class="w-full px-3.5 py-2 rounded-2xl bg-white border border-gold/35 font-medium text-ink focus:outline-none focus:border-maroon">{{ old('notes') }}</textarea>
+                <label for="pickup_address" class="block font-semibold text-ink mb-1">Alamat Penjemputan <span class="text-vred">*</span></label>
+                <textarea id="pickup_address" name="pickup_address" rows="2" required minlength="5" maxlength="500" placeholder="Contoh: Jl. Kalimantan No. 37, Sumbersari, Jember (depan gerbang kampus)" class="w-full px-3.5 py-2 rounded-2xl bg-white border @error('pickup_address') border-vred @else border-gold/35 @enderror font-medium text-ink focus:outline-none focus:border-maroon">{{ old('pickup_address') }}</textarea>
+                @error('pickup_address')
+                    <p class="text-vred mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="text-xs">
+                <label for="notes" class="block font-semibold text-ink mb-1">Catatan Tambahan (Opsional)</label>
+                <textarea id="notes" name="notes" rows="2" maxlength="500" placeholder="Contoh: Bawa koper besar atau koordinasi sebelum berangkat" class="w-full px-3.5 py-2 rounded-2xl bg-white border border-gold/35 font-medium text-ink focus:outline-none focus:border-maroon">{{ old('notes') }}</textarea>
+                @error('notes')
+                    <p class="text-vred mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="p-4 rounded-2xl bg-cream border border-gold/30 flex items-center justify-between">

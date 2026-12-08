@@ -17,13 +17,20 @@ Route::middleware(['auth', 'passenger'])->group(function () {
 
     // Bookings
     Route::get('/pemesanan', [BookingController::class, 'history'])->name('pemesanan.index');
-    Route::post('/pemesanan', [BookingController::class, 'store'])->name('pemesanan.store');
+    Route::post('/pemesanan', [BookingController::class, 'store'])
+        ->middleware('throttle:booking-submit')
+        ->name('pemesanan.store');
     Route::get('/pemesanan/{booking}', [BookingController::class, 'show'])->name('pemesanan.show');
-    Route::post('/pemesanan/{booking}/batal', [BookingController::class, 'cancel'])->name('pemesanan.batal');
+    Route::post('/pemesanan/{booking}/batal', [BookingController::class, 'cancel'])
+        ->middleware('throttle:booking-submit')
+        ->name('pemesanan.batal');
 
     // Payments
     Route::get('/pemesanan/{booking}/bayar', [PaymentController::class, 'show'])->name('pemesanan.bayar');
-    Route::post('/pemesanan/{booking}/bayar', [PaymentController::class, 'uploadProof'])->name('pemesanan.bayar.store');
+    Route::post('/pemesanan/{booking}/bayar', [PaymentController::class, 'uploadProof'])
+        ->middleware('throttle:payment-upload')
+        ->name('pemesanan.bayar.store');
+    Route::get('/pembayaran/{payment}/bukti', [PaymentController::class, 'showProof'])->name('pemesanan.bayar.bukti');
 
     // Tickets
     Route::get('/tiket', [TicketController::class, 'index'])->name('tiket.index');
@@ -47,13 +54,20 @@ Route::middleware(['auth', 'passenger'])->prefix('passenger')->name('passenger.'
 
     // Bookings
     Route::get('/bookings', [BookingController::class, 'history'])->name('bookings.index');
-    Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
+    Route::post('/bookings', [BookingController::class, 'store'])
+        ->middleware('throttle:booking-submit')
+        ->name('bookings.store');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
-    Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+    Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])
+        ->middleware('throttle:booking-submit')
+        ->name('bookings.cancel');
 
     // Payments
     Route::get('/bookings/{booking}/payment', [PaymentController::class, 'show'])->name('payments.show');
-    Route::post('/bookings/{booking}/payment', [PaymentController::class, 'uploadProof'])->name('payments.upload');
+    Route::post('/bookings/{booking}/payment', [PaymentController::class, 'uploadProof'])
+        ->middleware('throttle:payment-upload')
+        ->name('payments.upload');
+    Route::get('/payments/{payment}/proof', [PaymentController::class, 'showProof'])->name('payments.proof');
 
     // Tickets
     Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');

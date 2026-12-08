@@ -73,12 +73,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Payments Verification & Proof Inspection (/admin/payments & /admin/pembayaran)
     Route::get('/payments', [PaymentVerificationController::class, 'index'])->name('payments.index');
     Route::get('/payments/{payment}', [PaymentVerificationController::class, 'show'])->name('payments.show');
-    Route::post('/payments/{payment}/verify', [PaymentVerificationController::class, 'verify'])->name('payments.verify');
+    Route::post('/payments/{payment}/verify', [PaymentVerificationController::class, 'verify'])
+        ->middleware('throttle:admin-payment-verify')
+        ->name('payments.verify');
     Route::get('/payments/{payment}/proof', [PaymentVerificationController::class, 'streamProof'])->name('payments.proof');
 
     Route::get('/pembayaran', [PaymentVerificationController::class, 'index'])->name('pembayaran.index');
     Route::get('/pembayaran/{payment}', [PaymentVerificationController::class, 'show'])->name('pembayaran.show');
-    Route::post('/pembayaran/{payment}/verify', [PaymentVerificationController::class, 'verify'])->name('pembayaran.verify');
+    Route::post('/pembayaran/{payment}/verify', [PaymentVerificationController::class, 'verify'])
+        ->middleware('throttle:admin-payment-verify')
+        ->name('pembayaran.verify');
     Route::get('/pembayaran/{payment}/proof', [PaymentVerificationController::class, 'streamProof'])->name('pembayaran.proof');
 
         // Rekening Bank & QRIS tujuan pembayaran (/admin/rekening)
@@ -91,9 +95,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/rekening/{rekening}', [PaymentAccountController::class, 'destroy'])->name('rekening.destroy');
     // Check-in (/admin/checkin & /admin/check-in)
     Route::get('/checkin', [CheckInController::class, 'index'])->name('checkin.index');
-    Route::post('/checkin', [CheckInController::class, 'process'])->name('checkin.process');
+    Route::post('/checkin', [CheckInController::class, 'process'])
+        ->middleware('throttle:admin-checkin')
+        ->name('checkin.process');
     Route::get('/check-in', [CheckInController::class, 'index'])->name('check-in.index');
-    Route::post('/check-in', [CheckInController::class, 'process'])->name('check-in.process');
+    Route::post('/check-in', [CheckInController::class, 'process'])
+        ->middleware('throttle:admin-checkin')
+        ->name('check-in.process');
 
     // Manifest & Reports
     Route::get('/manifest', [ManifestController::class, 'index'])->name('manifest.index');

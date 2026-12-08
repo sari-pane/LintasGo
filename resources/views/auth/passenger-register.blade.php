@@ -48,15 +48,18 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-                <label for="password" class="block text-xs font-semibold text-ink mb-1">Password (Min. 8 Karakter)</label>
-                <input id="password" type="password" name="password" class="w-full px-4 py-2.5 rounded-2xl bg-white border @error('password') border-vred @else border-gold/40 @enderror text-sm text-ink focus:outline-none focus:border-maroon" required>
+                <label for="password" class="block text-xs font-semibold text-ink mb-1">Password (8–64 Karakter)</label>
+                <input id="password" type="password" name="password" minlength="8" maxlength="64" class="w-full px-4 py-2.5 rounded-2xl bg-white border @error('password') border-vred @else border-gold/40 @enderror text-sm text-ink focus:outline-none focus:border-maroon" required>
                 @error('password')
                     <p class="text-xs text-vred mt-1">{{ $message }}</p>
                 @enderror
             </div>
             <div>
                 <label for="password_confirmation" class="block text-xs font-semibold text-ink mb-1">Konfirmasi Password</label>
-                <input id="password_confirmation" type="password" name="password_confirmation" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-gold/40 text-sm text-ink focus:outline-none focus:border-maroon" required>
+                <input id="password_confirmation" type="password" name="password_confirmation" minlength="8" maxlength="64" class="w-full px-4 py-2.5 rounded-2xl bg-white border @error('password_confirmation') border-vred @else border-gold/40 @enderror text-sm text-ink focus:outline-none focus:border-maroon" required>
+                @error('password_confirmation')
+                    <p class="text-xs text-vred mt-1">{{ $message }}</p>
+                @enderror
             </div>
         </div>
 

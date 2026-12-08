@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('page-title', 'Antrean Verifikasi Pembayaran')
-@section('page-subtitle', 'Periksa bukti transfer privat dan terbitkan E-Tiket 3D dengan menyetujui pembayaran.')
+@section('page-subtitle', 'Periksa bukti transfer privat dan terbitkan E-Tiket dengan menyetujui pembayaran.')
 
 @section('admin-content')
     <div class="soft-card rounded-[2.2rem] p-6 border-2 border-white/85">

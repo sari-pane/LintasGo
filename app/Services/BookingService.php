@@ -23,10 +23,11 @@ class BookingService
      * @param Schedule $schedule
      * @param array<int, array{seat_id: int, name: string, phone?: string|null}> $passengers
      * @param string|null $notes
+     * @param string|null $pickupAddress
      * @return Booking
      * @throws ValidationException
      */
-    public function createBooking(User $user, Schedule $schedule, array $passengers, ?string $notes = null): Booking
+    public function createBooking(User $user, Schedule $schedule, array $passengers, ?string $notes = null, ?string $pickupAddress = null): Booking
     {
         // Rule 1: Maximum 3 seats per booking transaction
         $count = count($passengers);
@@ -67,7 +68,7 @@ class BookingService
 
         // Execute inside database transaction with pessimistic row locking
         try {
-            return DB::transaction(function () use ($user, $schedule, $passengers, $requestedSeatIds, $count, $totalAmount, $notes) {
+            return DB::transaction(function () use ($user, $schedule, $passengers, $requestedSeatIds, $count, $totalAmount, $notes, $pickupAddress) {
                 // Pessimistic locking: Check if any requested seat is actively reserved
                 $occupiedSeatIds = BookingSeat::where('schedule_id', $schedule->id)
                     ->whereIn('seat_id', $requestedSeatIds)
@@ -95,6 +96,7 @@ class BookingService
                 $booking->status = 'pending';
                 $booking->payment_deadline = now()->addMinutes(60);
                 $booking->notes = $notes;
+                $booking->pickup_address = $pickupAddress !== null ? trim($pickupAddress) : null;
                 $booking->save();
 
                 // Create booking seats with active_seat_key

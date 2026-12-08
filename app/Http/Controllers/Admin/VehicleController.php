@@ -30,16 +30,26 @@ class VehicleController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'plate_number' => ['required', 'string', 'max:20', 'unique:vehicles,plate_number'],
-            'brand' => ['required', 'string', 'max:100'],
+            'plate_number' => ['required', 'string', 'min:3', 'max:20', 'unique:vehicles,plate_number'],
+            'brand' => ['required', 'string', 'min:2', 'max:100'],
             'total_seats' => ['required', 'integer', 'min:2', 'max:30'],
             'facility' => ['nullable', 'string', 'max:1000'],
             'status' => ['required', 'in:active,maintenance,inactive'],
         ], [
             'plate_number.required' => 'Nomor polisi wajib diisi.',
+            'plate_number.min' => 'Nomor polisi minimal 3 karakter.',
+            'plate_number.max' => 'Nomor polisi maksimal 20 karakter.',
             'plate_number.unique' => 'Nomor polisi sudah terdaftar.',
             'brand.required' => 'Merek/model armada wajib diisi.',
+            'brand.min' => 'Merek/model armada minimal 2 karakter.',
+            'brand.max' => 'Merek/model armada maksimal 100 karakter.',
             'total_seats.required' => 'Kapasitas kursi wajib diisi.',
+            'total_seats.integer' => 'Kapasitas kursi harus berupa angka bulat.',
+            'total_seats.min' => 'Kapasitas kursi minimal 2 kursi.',
+            'total_seats.max' => 'Kapasitas kursi maksimal 30 kursi.',
+            'facility.max' => 'Deskripsi fasilitas maksimal 1000 karakter.',
+            'status.required' => 'Status armada wajib dipilih.',
+            'status.in' => 'Status armada tidak valid.',
         ]);
 
         $vehicle = DB::transaction(function () use ($validated) {
@@ -68,11 +78,26 @@ class VehicleController extends Controller
     public function update(Request $request, Vehicle $vehicle): RedirectResponse
     {
         $validated = $request->validate([
-            'plate_number' => ['required', 'string', 'max:20', 'unique:vehicles,plate_number,' . $vehicle->id],
-            'brand' => ['required', 'string', 'max:100'],
+            'plate_number' => ['required', 'string', 'min:3', 'max:20', 'unique:vehicles,plate_number,' . $vehicle->id],
+            'brand' => ['required', 'string', 'min:2', 'max:100'],
             'total_seats' => ['required', 'integer', 'min:2', 'max:30'],
             'facility' => ['nullable', 'string', 'max:1000'],
             'status' => ['required', 'in:active,maintenance,inactive'],
+        ], [
+            'plate_number.required' => 'Nomor polisi wajib diisi.',
+            'plate_number.min' => 'Nomor polisi minimal 3 karakter.',
+            'plate_number.max' => 'Nomor polisi maksimal 20 karakter.',
+            'plate_number.unique' => 'Nomor polisi sudah terdaftar.',
+            'brand.required' => 'Merek/model armada wajib diisi.',
+            'brand.min' => 'Merek/model armada minimal 2 karakter.',
+            'brand.max' => 'Merek/model armada maksimal 100 karakter.',
+            'total_seats.required' => 'Kapasitas kursi wajib diisi.',
+            'total_seats.integer' => 'Kapasitas kursi harus berupa angka bulat.',
+            'total_seats.min' => 'Kapasitas kursi minimal 2 kursi.',
+            'total_seats.max' => 'Kapasitas kursi maksimal 30 kursi.',
+            'facility.max' => 'Deskripsi fasilitas maksimal 1000 karakter.',
+            'status.required' => 'Status armada wajib dipilih.',
+            'status.in' => 'Status armada tidak valid.',
         ]);
 
         $vehicle->update($validated);
@@ -103,6 +128,11 @@ class VehicleController extends Controller
         $validated = $request->validate([
             'seat_number' => ['required', 'string', 'max:10'],
             'seat_position' => ['required', 'string', 'max:50'],
+        ], [
+            'seat_number.required' => 'Nomor kursi wajib diisi.',
+            'seat_number.max' => 'Nomor kursi maksimal 10 karakter.',
+            'seat_position.required' => 'Posisi kursi wajib diisi.',
+            'seat_position.max' => 'Posisi kursi maksimal 50 karakter.',
         ]);
 
         if ($vehicle->seats()->where('seat_number', $validated['seat_number'])->exists()) {

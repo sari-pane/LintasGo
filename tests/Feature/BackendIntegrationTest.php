@@ -12,10 +12,6 @@ use App\Models\Seat;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Vehicle;
-use App\Services\BookingService;
-use App\Services\PaymentService;
-use App\Services\ScheduleService;
-use App\Services\TicketService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -34,6 +30,7 @@ class BackendIntegrationTest extends TestCase
     protected Vehicle $vehicle;
     protected Driver $driver;
     protected Schedule $schedule;
+
     /** @var array<int, Seat> */
     protected array $seats = [];
 
@@ -171,7 +168,11 @@ class BackendIntegrationTest extends TestCase
         $dashResponse = $this->actingAs($this->admin)->getJson('/admin/dashboard');
         $dashResponse->assertStatus(200)
             ->assertJsonPath('success', true)
-            ->assertJsonStructure(['metrics', 'recent_pending_payments', 'upcoming_schedules']);
+            ->assertJsonStructure([
+                'metrics',
+                'recent_pending_payments',
+                'upcoming_schedules',
+            ]);
     }
 
     public function test_schedule_search_validation_and_results(): void
@@ -215,6 +216,7 @@ class BackendIntegrationTest extends TestCase
         // Rule 1: Attempting to book 4 seats must be rejected with 422
         $fourSeatsResponse = $this->actingAs($this->passengerA)->postJson('/passenger/bookings', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Kalimantan No. 10, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[1]->id, 'name' => 'P1', 'phone' => '0811'],
                 ['seat_id' => $this->seats[2]->id, 'name' => 'P2', 'phone' => '0812'],
@@ -223,17 +225,19 @@ class BackendIntegrationTest extends TestCase
             ],
             'notes' => 'Pesan 4 kursi',
         ]);
+
         $fourSeatsResponse->assertStatus(422)
             ->assertJsonValidationErrors('passengers');
 
         // Rule 2: Booking 2 seats calculates server price: 2 * 125,000 = 250,000
         $bookingResponse = $this->actingAs($this->passengerA)->postJson('/passenger/bookings', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Kalimantan No. 10, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[1]->id, 'name' => 'Ahmad', 'phone' => '081234567890'],
                 ['seat_id' => $this->seats[2]->id, 'name' => 'Rina', 'phone' => '081234567891'],
             ],
-            'total_price' => 1000, // Client manipulation attempt! Should be ignored.
+            'total_price' => 1000,
             'notes' => 'Dekat jendela',
         ]);
 
@@ -244,7 +248,7 @@ class BackendIntegrationTest extends TestCase
         $booking = Booking::with('bookingSeats')->find($bookingId);
 
         $this->assertNotNull($booking);
-        $this->assertEquals(250000.00, (float) $booking->total_amount); // Server calculated!
+        $this->assertEquals(250000.00, (float) $booking->total_amount);
         $this->assertEquals('pending', $booking->status);
         $this->assertCount(2, $booking->bookingSeats);
 
@@ -258,6 +262,7 @@ class BackendIntegrationTest extends TestCase
         // Passenger A books seat 1
         $this->actingAs($this->passengerA)->postJson('/passenger/bookings', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Kalimantan No. 10, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[1]->id, 'name' => 'Ahmad', 'phone' => '081234567890'],
             ],
@@ -266,10 +271,12 @@ class BackendIntegrationTest extends TestCase
         // Passenger B tries to book the SAME seat 1
         $conflictResponse = $this->actingAs($this->passengerB)->postJson('/passenger/bookings', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Kalimantan No. 10, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[1]->id, 'name' => 'Budi', 'phone' => '081298765432'],
             ],
         ]);
+
         $conflictResponse->assertStatus(422);
 
         $this->assertDatabaseCount('bookings', 1);
@@ -281,10 +288,13 @@ class BackendIntegrationTest extends TestCase
         // Passenger A books seat 1
         $bookingResponse = $this->actingAs($this->passengerA)->postJson('/passenger/bookings', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Kalimantan No. 10, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[1]->id, 'name' => 'Ahmad', 'phone' => '081234567890'],
             ],
         ]);
+
+        $bookingResponse->assertStatus(201);
         $bookingId = $bookingResponse->json('booking.id');
 
         // Passenger B attempts to view Passenger A's booking
@@ -309,12 +319,17 @@ class BackendIntegrationTest extends TestCase
         // 1. Passenger A books seat 5
         $bookResp = $this->actingAs($this->passengerA)->postJson('/passenger/bookings', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Kalimantan No. 10, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[5]->id, 'name' => 'Ahmad Santoso', 'phone' => '081234567890'],
             ],
         ]);
+
+        $bookResp->assertStatus(201);
         $bookingId = $bookResp->json('booking.id');
         $booking = Booking::find($bookingId);
+
+        $this->assertNotNull($booking);
 
         // 2. Passenger A uploads payment proof
         $file = UploadedFile::fake()->create('struk_qris.jpg', 300, 'image/jpeg');
@@ -328,6 +343,7 @@ class BackendIntegrationTest extends TestCase
 
         $paymentId = $uploadResp->json('payment.id');
         $payment = Payment::find($paymentId);
+        $this->assertNotNull($payment);
         $this->assertEquals('pending_verification', $payment->status);
         $this->assertEquals('waiting_verification', $booking->fresh()->status);
         $this->assertEquals(1, $payment->attempt_number);
@@ -356,7 +372,7 @@ class BackendIntegrationTest extends TestCase
         $this->assertEquals('confirmed', $booking->status);
 
         // Exactly 1 ticket issued
-        $ticket = Ticket::whereHas('bookingSeat', fn($q) => $q->where('booking_id', $booking->id))->first();
+        $ticket = Ticket::whereHas('bookingSeat', fn ($q) => $q->where('booking_id', $booking->id))->first();
         $this->assertNotNull($ticket);
         $this->assertEquals('issued', $ticket->status);
         $this->assertStringStartsWith('TIX-', $ticket->ticket_code);
@@ -387,18 +403,23 @@ class BackendIntegrationTest extends TestCase
         // 1. Passenger A books seat 3
         $bookResp = $this->actingAs($this->passengerA)->postJson('/passenger/bookings', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Kalimantan No. 10, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[3]->id, 'name' => 'Ahmad', 'phone' => '081234567890'],
             ],
         ]);
+
+        $bookResp->assertStatus(201);
         $bookingId = $bookResp->json('booking.id');
         $booking = Booking::find($bookingId);
+
+        $this->assertNotNull($booking);
 
         // 2. Upload Attempt 1
         $file1 = UploadedFile::fake()->create('proof_1.jpg', 200, 'image/jpeg');
         $this->actingAs($this->passengerA)->postJson("/passenger/bookings/{$bookingId}/payment", [
             'payment_method' => 'bank_transfer_manual',
-            'amount' => 100000, // Less than required 125,000
+            'amount' => 100000,
             'proof_file' => $file1,
         ])->assertStatus(200);
 
@@ -414,7 +435,7 @@ class BackendIntegrationTest extends TestCase
         $payment1->refresh();
         $this->assertEquals('rejected', $payment1->status);
         $this->assertEquals('Nominal transfer kurang dari total tagihan (Rp 125.000).', $payment1->rejection_reason);
-        $this->assertEquals('pending', $booking->fresh()->status); // Booking still pending within deadline
+        $this->assertEquals('pending', $booking->fresh()->status);
 
         // 4. Passenger re-uploads as Attempt 2
         $file2 = UploadedFile::fake()->create('proof_2.jpg', 250, 'image/jpeg');
@@ -423,13 +444,22 @@ class BackendIntegrationTest extends TestCase
             'amount' => 125000,
             'proof_file' => $file2,
         ]);
+
         $upload2->assertStatus(200)
             ->assertJsonPath('payment.attempt_number', 2);
 
         // Both attempts preserved in database
         $this->assertDatabaseCount('payments', 2);
-        $this->assertDatabaseHas('payments', ['booking_id' => $bookingId, 'attempt_number' => 1, 'status' => 'rejected']);
-        $this->assertDatabaseHas('payments', ['booking_id' => $bookingId, 'attempt_number' => 2, 'status' => 'pending_verification']);
+        $this->assertDatabaseHas('payments', [
+            'booking_id' => $bookingId,
+            'attempt_number' => 1,
+            'status' => 'rejected',
+        ]);
+        $this->assertDatabaseHas('payments', [
+            'booking_id' => $bookingId,
+            'attempt_number' => 2,
+            'status' => 'pending_verification',
+        ]);
     }
 
     public function test_cancelled_booking_releases_seats_for_others(): void
@@ -437,15 +467,21 @@ class BackendIntegrationTest extends TestCase
         // Passenger A books seat 7
         $bookResp = $this->actingAs($this->passengerA)->postJson('/passenger/bookings', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Kalimantan No. 10, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[7]->id, 'name' => 'Ahmad', 'phone' => '081234567890'],
             ],
         ]);
+
+        $bookResp->assertStatus(201);
         $bookingId = $bookResp->json('booking.id');
         $booking = Booking::find($bookingId);
 
+        $this->assertNotNull($booking);
+
         // Verify active_seat_key is set
         $seatA = BookingSeat::where('booking_id', $bookingId)->first();
+        $this->assertNotNull($seatA);
         $this->assertEquals("{$this->schedule->id}-{$this->seats[7]->id}", $seatA->active_seat_key);
 
         // Passenger A cancels the booking
@@ -454,22 +490,24 @@ class BackendIntegrationTest extends TestCase
 
         $booking->refresh();
         $this->assertEquals('cancelled', $booking->status);
-        $this->assertNull($seatA->fresh()->active_seat_key); // Seat released!
+        $this->assertNull($seatA->fresh()->active_seat_key);
 
         // Now Passenger B CAN book seat 7 without error!
         $bookRespB = $this->actingAs($this->passengerB)->postJson('/passenger/bookings', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Kalimantan No. 10, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[7]->id, 'name' => 'Budi', 'phone' => '081298765432'],
             ],
         ]);
+
         $bookRespB->assertStatus(201);
     }
 
     public function test_admin_schedule_conflict_prevention_with_60_minute_buffer(): void
     {
         // Attempt to create schedule with same vehicle overlapping or within 60m
-        $conflictDep = Carbon::tomorrow('Asia/Jakarta')->setTime(9, 0); // overlaps with 08:00 - 10:00 schedule
+        $conflictDep = Carbon::tomorrow('Asia/Jakarta')->setTime(9, 0);
         $conflictArr = Carbon::tomorrow('Asia/Jakarta')->setTime(11, 0);
 
         $conflictResp = $this->actingAs($this->admin)->post('/admin/schedules', [

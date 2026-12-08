@@ -80,6 +80,10 @@ class TicketController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'qr_token' => ['required', 'string', 'max:255'],
+        ], [
+            'qr_token.required' => 'Token QR check-in wajib diisi.',
+            'qr_token.string' => 'Token QR check-in harus berupa teks yang valid.',
+            'qr_token.max' => 'Token QR check-in maksimal 255 karakter.',
         ]);
 
         if ($validator->fails()) {

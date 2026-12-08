@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Passenger;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Passenger\UploadPaymentRequest;
 use App\Models\Booking;
+use App\Models\Payment;
 use App\Models\PaymentAccount;
-use App\Services\QrisService;
 use App\Services\BookingService;
 use App\Services\PaymentService;
+use App\Services\QrisService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -83,5 +84,16 @@ class PaymentController extends Controller
 
         return redirect()->route('passenger.bookings.show', $booking)
             ->with('success', 'Bukti pembayaran berhasil diunggah dan sedang dalam verifikasi.');
+    }
+
+    public function showProof(Payment $payment)
+    {
+        $payment->loadMissing('booking');
+
+        if (! auth()->check() || (int) $payment->booking?->user_id !== (int) Auth::id()) {
+            abort(403, 'Akses tidak sah. Anda tidak memiliki izin untuk melihat bukti pembayaran ini.');
+        }
+
+        return $this->paymentService->streamProofResponse($payment->proof_path);
     }
 }

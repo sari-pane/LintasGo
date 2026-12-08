@@ -33,7 +33,7 @@
 
         <div>
             <label for="password" class="block text-xs font-semibold text-ink mb-1">Password</label>
-            <input id="password" type="password" name="password" class="w-full px-4 py-2.5 rounded-2xl bg-white border @error('password') border-vred @else border-gold/40 @enderror text-sm text-ink focus:outline-none focus:border-maroon" required>
+            <input id="password" type="password" name="password" maxlength="64" class="w-full px-4 py-2.5 rounded-2xl bg-white border @error('password') border-vred @else border-gold/40 @enderror text-sm text-ink focus:outline-none focus:border-maroon" required>
             @error('password')
                 <p class="text-xs text-vred mt-1">{{ $message }}</p>
             @enderror

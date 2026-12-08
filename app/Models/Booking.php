@@ -25,6 +25,7 @@ class Booking extends Model
         'total_amount',
         'payment_deadline',
         'notes',
+        'pickup_address',
     ];
 
     /**

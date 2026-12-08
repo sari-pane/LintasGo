@@ -7,7 +7,6 @@ use App\Http\Requests\Admin\VerifyPaymentRequest;
 use App\Models\Payment;
 use App\Services\PaymentService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class PaymentVerificationController extends Controller
 {
@@ -94,12 +93,7 @@ class PaymentVerificationController extends Controller
             abort(403, 'Akses tidak sah. Anda tidak memiliki izin untuk melihat bukti pembayaran ini.');
         }
 
-        // Periksa apakah berkas bukti pembayaran tersedia di storage privat
-        if (! $payment->proof_path || ! Storage::disk('local')->exists($payment->proof_path)) {
-            abort(404, 'Berkas bukti pembayaran tidak ditemukan.');
-        }
-
-        return Storage::disk('local')->response($payment->proof_path);
+        return $this->paymentService->streamProofResponse($payment->proof_path);
     }
 
     /**

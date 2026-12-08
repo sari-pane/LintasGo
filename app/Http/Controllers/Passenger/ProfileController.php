@@ -40,16 +40,24 @@ class ProfileController extends Controller
             : ['nullable'];
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:20'],
+            'name' => ['required', 'string', 'min:2', 'max:255'],
+            'phone' => ['required', 'string', 'min:6', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
             'current_password' => $currentPasswordRules,
-            'new_password' => ['nullable', 'confirmed', Password::min(8)],
+            'new_password' => ['nullable', 'string', 'confirmed', Password::min(8), 'max:64'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
+            'name.min' => 'Nama lengkap minimal 2 karakter.',
+            'name.max' => 'Nama lengkap maksimal 255 karakter.',
             'phone.required' => 'Nomor telepon wajib diisi.',
+            'phone.min' => 'Nomor telepon minimal 6 karakter.',
+            'phone.max' => 'Nomor telepon maksimal 20 karakter.',
+            'phone.regex' => 'Format nomor telepon tidak valid. Gunakan angka, spasi, +, -, atau tanda kurung.',
             'current_password.required_with' => 'Password saat ini wajib diisi untuk mengganti password.',
             'current_password.current_password' => 'Password saat ini tidak sesuai.',
+            'new_password.string' => 'Password baru harus berupa teks yang valid.',
             'new_password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'new_password.min' => 'Password baru minimal 8 karakter.',
+            'new_password.max' => 'Password baru maksimal 64 karakter.',
         ]);
 
         $user->name = trim($validated['name']);

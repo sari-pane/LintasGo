@@ -27,6 +27,23 @@
             </div>
         </div>
 
+        @if ($booking->pickup_address || $booking->notes)
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                @if ($booking->pickup_address)
+                    <div class="p-3.5 rounded-2xl bg-white border border-gold/25">
+                        <span class="text-ink/60 block text-[10px] mb-0.5">Alamat Penjemputan</span>
+                        <p class="font-semibold text-ink">{{ $booking->pickup_address }}</p>
+                    </div>
+                @endif
+                @if ($booking->notes)
+                    <div class="p-3.5 rounded-2xl bg-cream/70 border border-gold/25">
+                        <span class="text-ink/60 block text-[10px] mb-0.5">Catatan Tambahan</span>
+                        <p class="text-ink/85">{{ $booking->notes }}</p>
+                    </div>
+                @endif
+            </div>
+        @endif
+
         <div>
             <h3 class="font-display text-lg text-ink mb-2">Penumpang & Kursi</h3>
             <div class="space-y-2">

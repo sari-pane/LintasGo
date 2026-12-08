@@ -29,6 +29,7 @@ class AllPagesAndEdgeCasesTest extends TestCase
     protected Vehicle $vehicle;
     protected Driver $driver;
     protected Schedule $schedule;
+
     /** @var array<int, Seat> */
     protected array $seats = [];
 
@@ -93,6 +94,7 @@ class AllPagesAndEdgeCasesTest extends TestCase
         ]);
 
         $dep = Carbon::tomorrow('Asia/Jakarta')->setTime(9, 0);
+
         $this->schedule = Schedule::create([
             'route_id' => $this->route->id,
             'vehicle_id' => $this->vehicle->id,
@@ -119,10 +121,12 @@ class AllPagesAndEdgeCasesTest extends TestCase
         // Create full transactional records (booking -> payment -> verified -> ticket)
         $this->actingAs($this->passenger)->post('/pemesanan', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Kalimantan No. 10, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[1]->id, 'name' => 'Penumpang Satu', 'phone' => '081234567890'],
             ],
         ]);
+
         $booking = Booking::firstOrFail();
 
         $proof = UploadedFile::fake()->create('bukti.jpg', 150, 'image/jpeg');
@@ -131,11 +135,13 @@ class AllPagesAndEdgeCasesTest extends TestCase
             'amount' => 140000,
             'proof_file' => $proof,
         ]);
+
         $payment = Payment::firstOrFail();
 
         $this->actingAs($this->admin)->post("/admin/pembayaran/{$payment->id}/verify", [
             'action' => 'approve',
         ]);
+
         $ticket = Ticket::firstOrFail();
 
         // Check all passenger pages
@@ -198,10 +204,12 @@ class AllPagesAndEdgeCasesTest extends TestCase
     {
         $this->actingAs($this->passenger)->post('/pemesanan', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Kalimantan No. 10, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[2]->id, 'name' => 'Penumpang Satu', 'phone' => '081234567890'],
             ],
         ]);
+
         $booking = Booking::firstOrFail();
 
         // Simulate passed payment deadline
@@ -217,6 +225,7 @@ class AllPagesAndEdgeCasesTest extends TestCase
         // Other passenger can now book seat 2
         $this->actingAs($this->otherPassenger)->post('/pemesanan', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Ahmad Yani No. 15, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[2]->id, 'name' => 'Penumpang Dua', 'phone' => '081299998888'],
             ],
@@ -229,10 +238,12 @@ class AllPagesAndEdgeCasesTest extends TestCase
     {
         $this->actingAs($this->passenger)->post('/pemesanan', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Kalimantan No. 10, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[3]->id, 'name' => 'Penumpang Satu', 'phone' => '081234567890'],
             ],
         ]);
+
         $booking = Booking::firstOrFail();
 
         $proof = UploadedFile::fake()->create('bukti.jpg', 150, 'image/jpeg');
@@ -241,21 +252,25 @@ class AllPagesAndEdgeCasesTest extends TestCase
             'amount' => 140000,
             'proof_file' => $proof,
         ]);
+
         $payment = Payment::firstOrFail();
 
         $this->actingAs($this->admin)->post("/admin/pembayaran/{$payment->id}/verify", [
             'action' => 'approve',
         ]);
+
         $ticket = Ticket::firstOrFail();
 
         // Completed schedule cannot accept check-in
         $this->schedule->update(['status' => 'completed']);
+
         $this->actingAs($this->admin)->postJson('/admin/checkin', [
             'identifier' => $ticket->qr_code_identifier,
         ])->assertStatus(422);
 
         // Switch back to boarding -> first check-in via QR succeeds
         $this->schedule->update(['status' => 'boarding']);
+
         $this->actingAs($this->admin)->postJson('/admin/checkin', [
             'identifier' => $ticket->qr_code_identifier,
         ])->assertStatus(200)->assertJsonPath('success', true);

@@ -29,6 +29,7 @@ class LintasGoCompleteFlowTest extends TestCase
     protected Vehicle $vehicle;
     protected Driver $driver;
     protected Schedule $schedule;
+
     /** @var array<int, Seat> */
     protected array $seats = [];
 
@@ -94,6 +95,7 @@ class LintasGoCompleteFlowTest extends TestCase
         ]);
 
         $dep = Carbon::tomorrow('Asia/Jakarta')->setTime(8, 0);
+
         $this->schedule = Schedule::create([
             'route_id' => $this->route->id,
             'vehicle_id' => $this->vehicle->id,
@@ -161,7 +163,10 @@ class LintasGoCompleteFlowTest extends TestCase
     public function test_full_indonesian_passenger_and_admin_web_flow_with_ownership_checks(): void
     {
         // 1. Passenger views schedule list and 3D seat selection page
-        $this->actingAs($this->passengerA)->get('/jadwal')->assertStatus(200)->assertSee('Toyota HiAce Premio');
+        $this->actingAs($this->passengerA)->get('/jadwal')
+            ->assertStatus(200)
+            ->assertSee('Toyota HiAce Premio');
+
         $this->actingAs($this->passengerA)->get("/jadwal/{$this->schedule->id}/pesan")
             ->assertStatus(200)
             ->assertSee('Kursi 1A');
@@ -169,12 +174,14 @@ class LintasGoCompleteFlowTest extends TestCase
         // 2. Passenger books 2 seats via POST /pemesanan
         $bookResp = $this->actingAs($this->passengerA)->post('/pemesanan', [
             'schedule_id' => $this->schedule->id,
+            'pickup_address' => 'Jl. Kalimantan No. 10, Jember',
             'passengers' => [
                 ['seat_id' => $this->seats[1]->id, 'name' => 'Febiola Safira', 'phone' => '081234567890'],
                 ['seat_id' => $this->seats[2]->id, 'name' => 'Nafisa Tsania', 'phone' => '081234567891'],
             ],
             'notes' => 'Jemput depan kampus',
         ]);
+
         $booking = Booking::firstOrFail();
         $bookResp->assertRedirect(route('passenger.bookings.show', $booking));
 
@@ -185,7 +192,9 @@ class LintasGoCompleteFlowTest extends TestCase
 
         // 4. Passenger A views payment page & uploads proof via /pemesanan/{booking}/bayar
         $this->actingAs($this->passengerA)->get("/pemesanan/{$booking->id}/bayar")->assertStatus(200);
+
         $proof = UploadedFile::fake()->create('qris.png', 200, 'image/png');
+
         $this->actingAs($this->passengerA)->post("/pemesanan/{$booking->id}/bayar", [
             'payment_method' => 'qris_manual',
             'amount' => 300000,
@@ -197,6 +206,7 @@ class LintasGoCompleteFlowTest extends TestCase
         // 5. Admin verifies payment via /admin/pembayaran/{payment}/verify
         $this->actingAs($this->admin)->get('/admin/pembayaran')->assertStatus(200);
         $this->actingAs($this->admin)->get("/admin/pembayaran/{$payment->id}")->assertStatus(200);
+
         $this->actingAs($this->admin)->post("/admin/pembayaran/{$payment->id}/verify", [
             'action' => 'approve',
         ])->assertRedirect(route('admin.payments.index'));
@@ -205,6 +215,7 @@ class LintasGoCompleteFlowTest extends TestCase
 
         // 6. Ticket ownership: Passenger B gets 403, Passenger A gets 200
         $this->actingAs($this->passengerB)->get("/tiket/{$ticket->id}")->assertStatus(403);
+
         $this->actingAs($this->passengerA)->get("/tiket/{$ticket->id}")
             ->assertStatus(200)
             ->assertSee($ticket->ticket_code);
@@ -227,10 +238,12 @@ class LintasGoCompleteFlowTest extends TestCase
 
         // 8. Passenger profile view & update
         $this->actingAs($this->passengerA)->get('/profil')->assertStatus(200);
+
         $this->actingAs($this->passengerA)->put('/profil', [
             'name' => 'Febiola Updated',
             'phone' => '081200009999',
         ])->assertRedirect('/profil');
+
         $this->assertEquals('Febiola Updated', $this->passengerA->fresh()->name);
     }
 
@@ -245,7 +258,11 @@ class LintasGoCompleteFlowTest extends TestCase
             'description' => 'Jalur selatan',
             'is_active' => 1,
         ])->assertRedirect('/admin/rute');
-        $this->assertDatabaseHas('routes', ['origin' => 'Malang', 'destination' => 'Banyuwangi']);
+
+        $this->assertDatabaseHas('routes', [
+            'origin' => 'Malang',
+            'destination' => 'Banyuwangi',
+        ]);
 
         // Vehicle CRUD + auto-generated seats
         $this->actingAs($this->admin)->post('/admin/armada', [
@@ -255,6 +272,7 @@ class LintasGoCompleteFlowTest extends TestCase
             'facility' => 'AC',
             'status' => 'active',
         ]);
+
         $newVehicle = Vehicle::where('plate_number', 'P 8899 XY')->firstOrFail();
         $this->assertEquals(8, $newVehicle->seats()->count());
 
@@ -265,28 +283,29 @@ class LintasGoCompleteFlowTest extends TestCase
             'license_number' => 'SIM-B1-55555',
             'status' => 'active',
         ])->assertRedirect('/admin/sopir');
+
         $this->assertDatabaseHas('drivers', ['name' => 'Pak Slamet']);
     }
 
-   public function test_seeder_populates_initial_data_cleanly(): void
-{
-    // Hapus jadwal yang dibuat oleh setUp()
-    Schedule::query()->delete();
+    public function test_seeder_populates_initial_data_cleanly(): void
+    {
+        // Hapus jadwal yang dibuat oleh setUp()
+        Schedule::query()->delete();
 
-    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
 
-    $this->assertDatabaseHas('users', [
-        'email' => 'admin@lintasgo.id',
-        'role' => 'admin',
-    ]);
+        $this->assertDatabaseHas('users', [
+            'email' => 'admin@lintasgo.id',
+            'role' => 'admin',
+        ]);
 
-    $this->assertDatabaseHas('users', [
-        'email' => 'febiola@lintasgo.id',
-        'role' => 'passenger',
-    ]);
+        $this->assertDatabaseHas('users', [
+            'email' => 'febiola@lintasgo.id',
+            'role' => 'passenger',
+        ]);
 
-    $this->assertGreaterThanOrEqual(4, Route::count());
-    $this->assertGreaterThanOrEqual(3, Vehicle::count());
-    $this->assertGreaterThanOrEqual(10, Schedule::count());
-}
+        $this->assertGreaterThanOrEqual(4, Route::count());
+        $this->assertGreaterThanOrEqual(3, Vehicle::count());
+        $this->assertGreaterThanOrEqual(10, Schedule::count());
+    }
 }

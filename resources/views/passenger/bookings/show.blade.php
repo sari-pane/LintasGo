@@ -53,9 +53,16 @@
                     </div>
                 </div>
 
+                @if ($booking->pickup_address)
+                    <div class="p-3.5 rounded-2xl bg-white/85 border border-gold/25 text-xs">
+                        <span class="font-bold text-ink">Alamat Penjemputan:</span>
+                        <p class="text-ink/80 mt-0.5">{{ $booking->pickup_address }}</p>
+                    </div>
+                @endif
+
                 @if ($booking->notes)
                     <div class="p-3.5 rounded-2xl bg-cream/80 border border-gold/25 text-xs">
-                        <span class="font-bold text-ink">Catatan Penjemputan:</span>
+                        <span class="font-bold text-ink">Catatan Tambahan:</span>
                         <p class="text-ink/80 mt-0.5">{{ $booking->notes }}</p>
                     </div>
                 @endif

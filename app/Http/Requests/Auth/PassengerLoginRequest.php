@@ -15,7 +15,7 @@ class PassengerLoginRequest extends FormRequest
     {
         return [
             'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
+            'password' => ['required', 'string', 'max:64'],
         ];
     }
 
@@ -23,8 +23,11 @@ class PassengerLoginRequest extends FormRequest
     {
         return [
             'email.required' => 'Email wajib diisi.',
+            'email.string' => 'Email harus berupa teks yang valid.',
             'email.email' => 'Format email tidak valid.',
             'password.required' => 'Password wajib diisi.',
+            'password.string' => 'Password harus berupa teks yang valid.',
+            'password.max' => 'Password maksimal 64 karakter.',
         ];
     }
 }

@@ -60,7 +60,8 @@ class BookingController extends Controller
             $user,
             $schedule,
             $request->validated('passengers'),
-            $request->validated('notes')
+            $request->validated('notes'),
+            $request->validated('pickup_address')
         );
 
         if ($request->wantsJson()) {

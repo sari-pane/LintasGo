@@ -25,7 +25,7 @@ class VerifyPaymentRequest extends FormRequest
             'action.required' => 'Aksi verifikasi wajib dipilih.',
             'action.in' => 'Aksi harus berupa approve atau reject.',
             'rejection_reason.required_if' => 'Alasan penolakan wajib diisi apabila pembayaran ditolak.',
-            'rejection_reason.max' => 'Alasan penolakan maksimal 255 karakter.',
+            'rejection_reason.max' => 'Alasan penolakan maksimal 500 karakter.',
         ];
     }
 }

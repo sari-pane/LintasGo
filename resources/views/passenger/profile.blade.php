@@ -50,10 +50,16 @@
                 <div>
                     <label class="block font-semibold text-ink mb-1">Nama Lengkap</label>
                     <input type="text" name="name" value="{{ old('name', $user->name) }}" required class="w-full px-4 py-2.5 rounded-2xl bg-white border border-gold/40 text-sm text-ink focus:outline-none focus:border-maroon">
+                    @error('name')
+                        <p class="text-vred mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div>
                     <label class="block font-semibold text-ink mb-1">Nomor Telepon / WhatsApp</label>
                     <input type="tel" name="phone" value="{{ old('phone', $user->phone) }}" required class="w-full px-4 py-2.5 rounded-2xl bg-white border border-gold/40 text-sm text-ink focus:outline-none focus:border-maroon">
+                    @error('phone')
+                        <p class="text-vred mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
 
@@ -65,16 +71,25 @@
                     @if (! empty($user->password))
                         <div>
                             <label class="block font-semibold text-ink mb-1">Password Saat Ini</label>
-                            <input type="password" name="current_password" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-gold/40 text-ink focus:outline-none focus:border-maroon">
+                            <input type="password" name="current_password" maxlength="64" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-gold/40 text-ink focus:outline-none focus:border-maroon">
+                            @error('current_password')
+                                <p class="text-vred mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                     @endif
                     <div>
-                        <label class="block font-semibold text-ink mb-1">Password Baru</label>
-                        <input type="password" name="new_password" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-gold/40 text-ink focus:outline-none focus:border-maroon">
+                        <label class="block font-semibold text-ink mb-1">Password Baru (8–64 Karakter)</label>
+                        <input type="password" name="new_password" minlength="8" maxlength="64" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-gold/40 text-ink focus:outline-none focus:border-maroon">
+                        @error('new_password')
+                            <p class="text-vred mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
                         <label class="block font-semibold text-ink mb-1">Konfirmasi Baru</label>
-                        <input type="password" name="new_password_confirmation" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-gold/40 text-ink focus:outline-none focus:border-maroon">
+                        <input type="password" name="new_password_confirmation" minlength="8" maxlength="64" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-gold/40 text-ink focus:outline-none focus:border-maroon">
+                        @error('new_password_confirmation')
+                            <p class="text-vred mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
             </div>

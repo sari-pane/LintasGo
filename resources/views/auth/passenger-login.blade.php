@@ -49,6 +49,7 @@
                 id="password"
                 type="password"
                 name="password"
+                maxlength="64"
                 class="w-full px-4 py-2.5 rounded-2xl bg-white border @error('password') border-vred @else border-gold/40 @enderror text-sm text-ink focus:outline-none focus:border-maroon"
                 required
             >

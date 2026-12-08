@@ -22,6 +22,8 @@ class CheckInRequest extends FormRequest
     {
         return [
             'identifier.required' => 'Kode tiket atau QR hash wajib dimasukkan.',
+            'identifier.string' => 'Kode tiket atau QR hash harus berupa teks yang valid.',
+            'identifier.max' => 'Kode tiket atau QR hash maksimal 255 karakter.',
         ];
     }
 }
