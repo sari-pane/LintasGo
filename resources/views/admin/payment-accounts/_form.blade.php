@@ -45,8 +45,7 @@
     @error('account_name') <p class="field-error">{{ $message }}</p> @enderror
 </div>
 
-<div data-only="qris" class="space-y-4">
-    {{-- Unggah gambar QRIS: dibaca di browser, lalu mengisi kolom di bawah. Gambar TIDAK dikirim ke server. --}}
+<div data-only="qris" class="space-y-4">\
     <div class="p-4 panel-sm bg-cream border border-gold/35">
         <label for="qris_image" class="field-label">Unggah Gambar QRIS (Opsional)</label>
         <input type="file" id="qris_image" accept="image/png,image/jpeg,image/webp"
@@ -98,11 +97,9 @@
 </div>
 
 @push('scripts')
-    {{-- Pembaca QR dari gambar + penggambar QR (dimuat dari CDN, hanya dipakai di halaman ini) --}}
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <script>
-        // ---- Fungsi murni: membaca & memeriksa teks QRIS (format EMVCo TLV) ----
         function qrisParse(text) {
             const fields = {};
             let pos = 0;
@@ -157,7 +154,6 @@
             };
         }
 
-        // ---- Merakit QRIS statis di browser (sama dengan QrisService::buildStaticPayload di server) ----
         function qrisTlv(tag, value) {
             return tag + String(value.length).padStart(2, '0') + value;
         }
@@ -185,7 +181,6 @@
         }
 
         (function () {
-            // ---- Tampilkan/sembunyikan kolom sesuai jenis (Bank / QRIS) ----
             const typeField = document.querySelector('[name="type"]');
             if (typeField) {
                 function applyType() {
@@ -210,7 +205,6 @@
             const previewBox = document.getElementById('qris-live-preview');
             const previewNote = document.getElementById('qris-preview-note');
 
-            // ---- Pratinjau QR langsung (kartunya ada di halaman create/edit, di samping form) ----
             function drawQr(box, value) {
                 if (typeof qrcode !== 'function') {
                     box.textContent = 'Pustaka QR gagal dimuat (perlu internet).';
@@ -220,7 +214,7 @@
                 qr.addData(value);
                 qr.make();
                 const count = qr.getModuleCount();
-                const margin = 4; // quiet zone standar agar mudah dipindai
+                const margin = 4; 
                 const size = count + margin * 2;
                 let path = '';
                 for (let r = 0; r < count; r++) {
@@ -275,7 +269,6 @@
                 renderPreview();
             }
 
-            // ---- Unggah gambar QRIS -> baca QR -> isi kolom otomatis ----
             const fileInput = document.getElementById('qris_image');
             const statusEl = document.getElementById('qris_scan_status');
             if (!fileInput || !statusEl) return;
@@ -320,7 +313,7 @@
                     canvas.width = w;
                     canvas.height = h;
                     const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                    ctx.fillStyle = '#ffffff';          // latar putih agar PNG transparan tetap terbaca
+                    ctx.fillStyle = '#ffffff';          
                     ctx.fillRect(0, 0, w, h);
                     ctx.drawImage(img, 0, 0, w, h);
 
@@ -347,7 +340,7 @@
                     const provider = document.getElementById('provider_name');
                     if (provider && !provider.value.trim()) provider.value = 'QRIS';
 
-                    renderPreview(); // pratinjau QR langsung ikut berubah
+                    renderPreview(); 
 
                     const filled = [info.nmid ? 'NMID' : null, info.name ? 'nama merchant' : null, info.city ? 'kota' : null]
                         .filter(Boolean).join(', ');

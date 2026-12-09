@@ -38,7 +38,6 @@ class AdminAuthController extends Controller
         ];
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            /** @var User $user */
             $user = Auth::user();
 
             if ($user->role !== 'admin') {

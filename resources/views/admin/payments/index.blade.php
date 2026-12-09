@@ -132,7 +132,6 @@
         <div class="mt-4">{{ $payments->links() }}</div>
     </div>
 
-    {{-- Modal Tolak Pembayaran --}}
     <div id="reject-modal" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="soft-card rounded-[2rem] border-2 border-white max-w-md w-full p-6 shadow-2xl space-y-4">
             <div>

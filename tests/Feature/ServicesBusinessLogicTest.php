@@ -50,7 +50,6 @@ class ServicesBusinessLogicTest extends TestCase
         $this->bookingService = new BookingService();
         $this->scheduleService = new ScheduleService();
 
-        // Seed basic fixtures
         $this->passenger = User::create([
             'name' => 'Budi Santoso',
             'email' => 'budi@example.com',
@@ -110,7 +109,6 @@ class ServicesBusinessLogicTest extends TestCase
 
     public function test_booking_accepts_1_2_and_3_seats_and_calculates_server_price(): void
     {
-        // Test 1 seat
         $passengers1 = [
             ['seat_id' => $this->seats[1]->id, 'name' => 'Penumpang 1', 'phone' => '0812001'],
         ];
@@ -120,7 +118,6 @@ class ServicesBusinessLogicTest extends TestCase
         $this->assertEquals('pending', $booking1->status);
         $this->assertCount(1, $booking1->bookingSeats);
 
-        // Test 2 seats
         $passengers2 = [
             ['seat_id' => $this->seats[2]->id, 'name' => 'Penumpang 2', 'phone' => '0812002'],
             ['seat_id' => $this->seats[3]->id, 'name' => 'Penumpang 3', 'phone' => '0812003'],
@@ -129,7 +126,6 @@ class ServicesBusinessLogicTest extends TestCase
         $this->assertEquals(2, $booking2->total_passengers);
         $this->assertEquals(150000.00, (float) $booking2->total_amount);
 
-        // Test 3 seats
         $passengers3 = [
             ['seat_id' => $this->seats[4]->id, 'name' => 'Penumpang 4', 'phone' => '0812004'],
             ['seat_id' => $this->seats[5]->id, 'name' => 'Penumpang 5', 'phone' => '0812005'],
@@ -156,12 +152,10 @@ class ServicesBusinessLogicTest extends TestCase
 
     public function test_booking_prevents_double_booking_same_seat_on_same_schedule(): void
     {
-        // Booking 1 books seat 1
         $this->bookingService->createBooking($this->passenger, $this->schedule, [
             ['seat_id' => $this->seats[1]->id, 'name' => 'P1'],
         ]);
 
-        // Booking 2 tries to book seat 1 again
         $this->expectException(ValidationException::class);
         $this->bookingService->createBooking($this->passenger, $this->schedule, [
             ['seat_id' => $this->seats[1]->id, 'name' => 'Another Person'],
@@ -170,13 +164,11 @@ class ServicesBusinessLogicTest extends TestCase
 
     public function test_booking_allows_same_seat_on_different_schedule(): void
     {
-        // Booking on schedule 1
         $booking1 = $this->bookingService->createBooking($this->passenger, $this->schedule, [
             ['seat_id' => $this->seats[1]->id, 'name' => 'P1'],
         ]);
         $this->assertNotNull($booking1);
 
-        // Another schedule on next day
         $schedule2 = Schedule::create([
             'route_id' => $this->route->id,
             'vehicle_id' => $this->vehicle->id,
@@ -187,7 +179,6 @@ class ServicesBusinessLogicTest extends TestCase
             'status' => 'scheduled',
         ]);
 
-        // Booking the same seat on schedule 2 should succeed
         $booking2 = $this->bookingService->createBooking($this->passenger, $schedule2, [
             ['seat_id' => $this->seats[1]->id, 'name' => 'P1 on S2'],
         ]);
@@ -200,15 +191,12 @@ class ServicesBusinessLogicTest extends TestCase
             ['seat_id' => $this->seats[1]->id, 'name' => 'P1'],
         ]);
 
-        // Seat 1 is occupied
         $this->assertEquals("{$this->schedule->id}-{$this->seats[1]->id}", $booking->bookingSeats->first()->active_seat_key);
 
-        // Cancel booking
         $this->bookingService->cancelBooking($booking, $this->passenger, 'Rencana berubah');
         $this->assertEquals('cancelled', $booking->fresh()->status);
         $this->assertNull($booking->bookingSeats->first()->fresh()->active_seat_key);
 
-        // Seat 1 can now be re-booked
         $newBooking = $this->bookingService->createBooking($this->passenger, $this->schedule, [
             ['seat_id' => $this->seats[1]->id, 'name' => 'New Person'],
         ]);
@@ -217,8 +205,6 @@ class ServicesBusinessLogicTest extends TestCase
 
     public function test_schedule_conflict_detection_with_buffer(): void
     {
-        // Existing schedule: 2 days later at 08:00 - 10:00
-        // New schedule attempting to use same vehicle at 10:30 (within 60m buffer)
         $this->expectException(ValidationException::class);
 
         $dep = now()->addDays(2)->setTime(10, 30);
@@ -245,20 +231,17 @@ class ServicesBusinessLogicTest extends TestCase
 
         $file = UploadedFile::fake()->create('bukti_transfer.jpg', 200, 'image/jpeg');
 
-        // Submit proof
         $payment = $this->paymentService->submitPaymentProof($booking, 'bank_transfer_manual', $file, 150000.00);
 
         $this->assertEquals('pending_verification', $payment->status);
         $this->assertEquals(1, $payment->attempt_number);
         $this->assertEquals('waiting_verification', $booking->fresh()->status);
 
-        // Verify payment by admin
         $this->paymentService->verifyPayment($payment, $this->admin);
 
         $this->assertEquals('verified', $payment->fresh()->status);
         $this->assertEquals('confirmed', $booking->fresh()->status);
 
-        // Exactly 2 tickets issued (1 per seat)
         $tickets = Ticket::whereIn('booking_seat_id', $booking->bookingSeats->pluck('id'))->get();
         $this->assertCount(2, $tickets);
         foreach ($tickets as $t) {
@@ -282,13 +265,11 @@ class ServicesBusinessLogicTest extends TestCase
 
         $ticket = Ticket::where('booking_seat_id', $booking->bookingSeats->first()->id)->firstOrFail();
 
-        // 1st Check-in: Success
         $checkedTicket = $this->ticketService->processCheckIn($ticket->qr_code_identifier, $this->admin);
         $this->assertEquals('checked_in', $checkedTicket->status);
         $this->assertNotNull($checkedTicket->checked_in_at);
         $this->assertEquals($this->admin->id, $checkedTicket->checked_in_by);
 
-        // 2nd Check-in: Rejected
         $this->expectException(ValidationException::class);
         $this->ticketService->processCheckIn($ticket->ticket_code, $this->admin);
     }
@@ -304,7 +285,6 @@ class ServicesBusinessLogicTest extends TestCase
         $file = UploadedFile::fake()->create('bukti_buram.jpg', 100);
         $payment = $this->paymentService->submitPaymentProof($booking, 'bank_transfer_manual', $file, 75000.00);
 
-        // Simulate admin checking after deadline has expired
         $booking->payment_deadline = now()->subMinutes(10);
         $booking->save();
 
@@ -313,7 +293,6 @@ class ServicesBusinessLogicTest extends TestCase
         $this->assertEquals('rejected', $payment->fresh()->status);
         $this->assertEquals('expired', $booking->fresh()->status);
 
-        // Seat should be freed
         $this->assertNull($booking->bookingSeats->first()->fresh()->active_seat_key);
     }
 }

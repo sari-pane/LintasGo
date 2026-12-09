@@ -1,4 +1,3 @@
-{{-- ULASAN PENUMPANG (tampil langsung di beranda, tanpa pindah halaman) --}}
 @php
     $homeReviews = [
         ['name' => 'Budi Santoso',   'route' => 'Jember → Surabaya', 'date' => '14 Nov 2026', 'text' => 'Perjalanan sangat mulus dan tepat waktu. Kursi reclining empuk sekali dan AC sejuk pas. Sangat cocok untuk perjalanan istirahat.'],
@@ -11,7 +10,7 @@
 @endphp
 
 <section id="ulasan" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-6">
-    <div class="rounded-3xl bg-white p-6 sm:p-8 border border-gold/35">
+    <div class="rounded-3xl bg-white/50 backdrop-blur-md border border-white/45 shadow-sm p-6 sm:p-8 border border-gold/35">
         <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
             <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-maroon">Katalog &amp; Ulasan Armada</span>
@@ -23,7 +22,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             @foreach ($homeReviews as $review)
-                <article class="p-4 rounded-2xl bg-cream/60 border border-gold/25 space-y-1.5">
+                <article class="p-4 rounded-2xl bg-white/80 border border-gold/25 space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="font-bold text-sm text-ink">{{ $review['name'] }}</div>
                         <div class="text-amber-500 text-xs">★★★★★</div>

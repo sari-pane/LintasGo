@@ -6,12 +6,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'LintasGo - Sistem Pemesanan & Operasional Travel Antar Kota')</title>
 
-    <!-- Google Fonts: DM Serif Display & Instrument Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -35,7 +33,6 @@
         }
     </script>
 
-    <!-- Three.js CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
     <style>
@@ -80,7 +77,6 @@
             box-shadow: 0 12px 28px -10px rgba(50, 27, 30, 0.10);
         }
 
-                /* ===== Komponen UI seragam (dipakai ulang di semua halaman) ===== */
         .panel { border-radius: 2rem; }
         .panel-sm { border-radius: 1.5rem; }
 
@@ -276,7 +272,7 @@
         ::-webkit-scrollbar-thumb { background: rgba(122, 27, 45, 0.28); border-radius: 9999px; }
 
         @media print {
-            .wavy-backdrop-container menjadi .scene }
+            {.wavy-backdrop-container menjadi .scene }
             body { background: #fff !important; }
         }
     </style>
@@ -284,14 +280,17 @@
     @stack('styles')
 </head>
 <body class="@yield('body-class', 'min-h-screen flex flex-col relative selection:bg-maroon selection:text-cream')">
+    <div class="scene no-print">
+        <img src="{{ asset('images/golden hour.jpeg') }}"
+             alt="Latar Belakang Perjalanan LintasGo"
+             class="w-full h-full object-cover object-center">
+        <div style="background: linear-gradient(180deg, rgba(249, 244, 228, 0.25) 0%, rgba(249, 244, 228, 0.45) 55%, rgba(249, 244, 228, 0.65) 100%);"
+             class="absolute inset-0"></div>
+    </div>
 
-    @include('partials.scene')
-
-    <!-- TOAST CONTAINER -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
     @guest
-        <!-- MODAL LOGIN LINTASGO (MUNCUL SAAT GUEST KLIK FITUR TERKUNCI) -->
         <div id="login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/45 backdrop-blur-md transition-opacity">
             <div class="soft-card rounded-[2rem] max-w-md w-full p-7 border-2 border-white relative shadow-2xl">
                 <button type="button" onclick="closeLoginModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-cream hover:bg-mist text-ink flex items-center justify-center font-bold transition cursor-pointer">✕</button>
@@ -351,9 +350,6 @@
     @yield('content')
 
     <script>
-        /* =========================================================
-           WEB AUDIO API — MUSIK LATAR AMBIENT & EFEK SUARA
-           ========================================================= */
         let audioCtx = null;
         let isMusicOn = false;
         let musicTimer = null;
@@ -483,7 +479,6 @@
         });
     </script>
 
-    <!-- COOKIE BANNER -->
     <div id="cookie-banner" class="hidden fixed bottom-4 right-4 left-4 md:left-auto md:max-w-sm z-50 soft-card rounded-2xl p-4 border border-gold/40 shadow-xl no-print">
         <p class="text-xs text-ink/80 leading-relaxed">
             <strong>LintasGo</strong> menggunakan cookie untuk menjaga sesi login dan keamanan transaksi pemesanan tiket Anda.
@@ -513,7 +508,6 @@
     </script>
 
     <script>
-        // Tombol lihat/sembunyikan password untuk semua input type="password"
         (function () {
             const EYE = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
             const EYE_OFF = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';

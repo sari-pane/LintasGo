@@ -10,11 +10,6 @@ class Driver extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'name',
         'phone',
@@ -22,9 +17,6 @@ class Driver extends Model
         'status',
     ];
 
-    /**
-     * Get schedules assigned to this driver.
-     */
     public function schedules(): HasMany
     {
         return $this->hasMany(Schedule::class, 'driver_id');

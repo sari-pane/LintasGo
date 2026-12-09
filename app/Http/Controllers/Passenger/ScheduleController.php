@@ -20,6 +20,12 @@ class ScheduleController extends Controller
 
     public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'date' => ['nullable', 'date', 'after_or_equal:today', 'before_or_equal:2027-12-31'],
+            'origin' => ['nullable', 'string', 'max:100'],
+            'destination' => ['nullable', 'string', 'max:100'],
+        ]);
+
         $routes = Route::query()->where('is_active', true)->orderBy('origin')->orderBy('destination')->get();
         $origins = $routes->pluck('origin')->unique()->values();
         $destinations = $routes->pluck('destination')->unique()->values();
@@ -55,7 +61,6 @@ class ScheduleController extends Controller
 
         $schedules = $schedulesQuery->get();
 
-        // Build quick date pills for today + 5 days
         $quickDates = collect(range(0, 5))->map(function (int $offset) {
             $date = Carbon::today('Asia/Jakarta')->addDays($offset);
             return [
@@ -77,33 +82,10 @@ class ScheduleController extends Controller
         ));
     }
 
-    public function search(SearchScheduleRequest $request): View|JsonResponse
+    private function buildScheduleFilterData(): array
     {
-        $schedules = $this->scheduleService->searchSchedules(
-            $request->validated('origin'),
-            $request->validated('destination'),
-            $request->validated('date')
-        );
-
-        $schedules->loadMissing(['vehicle.seats', 'driver', 'route']);
-        $schedules->each(function ($schedule) {
-            $occupied = $schedule->bookingSeats()->whereNotNull('active_seat_key')->count();
-            $schedule->setAttribute('occupied_seats_count', $occupied);
-        });
-
-        if ($request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'data' => $schedules,
-            ]);
-        }
-
         $routes = Route::query()->where('is_active', true)->orderBy('origin')->orderBy('destination')->get();
-        $origins = $routes->pluck('origin')->unique()->values();
-        $destinations = $routes->pluck('destination')->unique()->values();
-        $selectedDate = $request->validated('date');
-        $selectedOrigin = $request->validated('origin');
-        $selectedDestination = $request->validated('destination');
+
         $quickDates = collect(range(0, 5))->map(function (int $offset) {
             $date = Carbon::today('Asia/Jakarta')->addDays($offset);
             return [
@@ -113,16 +95,12 @@ class ScheduleController extends Controller
             ];
         });
 
-        return view('passenger.schedules.index', [
+        return [
             'routes' => $routes,
-            'origins' => $origins,
-            'destinations' => $destinations,
-            'schedules' => $schedules,
-            'selectedDate' => $selectedDate,
-            'selectedOrigin' => $selectedOrigin,
-            'selectedDestination' => $selectedDestination,
+            'origins' => $routes->pluck('origin')->unique()->values(),
+            'destinations' => $routes->pluck('destination')->unique()->values(),
             'quickDates' => $quickDates,
-        ]);
+        ];
     }
 
     public function showSeats(Schedule $schedule, Request $request): View|JsonResponse

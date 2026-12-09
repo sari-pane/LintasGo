@@ -26,12 +26,10 @@ class PaymentController extends Controller
 
         public function show(Booking $booking, Request $request): View|JsonResponse
     {
-        // Enforce data ownership
         if ($booking->user_id !== Auth::id()) {
             abort(403, 'Akses tidak diizinkan.');
         }
 
-        // Check deadline status & expire if necessary
         $this->bookingService->expireBooking($booking);
         $booking->refresh()->load(['schedule.route', 'payments' => fn($q) => $q->latest()]);
 
@@ -46,7 +44,6 @@ class PaymentController extends Controller
             ]);
         }
 
-        // Tujuan pembayaran dibaca dari database (dikelola admin), bukan ditulis tetap di view.
         $bankAccounts = PaymentAccount::query()->active()->bank()->ordered()->get();
         $qrisAccount = PaymentAccount::activeQris();
         $qrisPayload = $qrisAccount
@@ -58,12 +55,10 @@ class PaymentController extends Controller
 
     public function uploadProof(UploadPaymentRequest $request, Booking $booking): RedirectResponse|JsonResponse
     {
-        // Enforce data ownership
         if ($booking->user_id !== Auth::id()) {
             abort(403, 'Akses tidak diizinkan.');
         }
 
-        // Check deadline status & expire if necessary before accepting proof
         $this->bookingService->expireBooking($booking);
         $booking->refresh();
 
@@ -82,7 +77,7 @@ class PaymentController extends Controller
             ]);
         }
 
-        return redirect()->route('passenger.bookings.show', $booking)
+        return redirect()->route('pemesanan.show', $booking)
             ->with('success', 'Bukti pembayaran berhasil diunggah dan sedang dalam verifikasi.');
     }
 
@@ -90,7 +85,7 @@ class PaymentController extends Controller
     {
         $payment->loadMissing('booking');
 
-        if (! auth()->check() || (int) $payment->booking?->user_id !== (int) Auth::id()) {
+        if (! Auth::check() || (int) $payment->booking?->user_id !== (int) Auth::id()) {
             abort(403, 'Akses tidak sah. Anda tidak memiliki izin untuk melihat bukti pembayaran ini.');
         }
 

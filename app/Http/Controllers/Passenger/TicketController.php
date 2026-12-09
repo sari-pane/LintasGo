@@ -56,12 +56,10 @@ class TicketController extends Controller
             'bookingSeat.booking.schedule.driver',
         ]);
 
-        // Enforce passenger ownership via booking
         if ($ticket->bookingSeat?->booking?->user_id !== Auth::id()) {
             abort(403, 'Anda tidak memiliki hak akses untuk melihat tiket ini.');
         }
 
-        // E-ticket is only accessible after booking confirmation
         if ($ticket->bookingSeat?->booking?->status !== 'confirmed') {
             abort(403, 'E-Tiket hanya dapat diakses setelah pembayaran diverifikasi dan pemesanan terkonfirmasi.');
         }

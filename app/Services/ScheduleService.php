@@ -11,14 +11,6 @@ use Illuminate\Validation\ValidationException;
 
 class ScheduleService
 {
-    /**
-     * Search available schedules based on origin, destination, and date.
-     *
-     * @param string $origin
-     * @param string $destination
-     * @param string $date
-     * @return Collection<int, Schedule>
-     */
     public function searchSchedules(string $origin, string $destination, string $date): Collection
     {
         $parsedDate = Carbon::parse($date)->toDateString();
@@ -42,18 +34,11 @@ class ScheduleService
             ->get();
     }
 
-    /**
-     * Get seat layout for a schedule along with availability.
-     *
-     * @param Schedule $schedule
-     * @return array<int, array{id: int, seat_number: string, seat_position: string, is_available: bool}>
-     */
     public function getSeatLayoutWithAvailability(Schedule $schedule): array
     {
         $vehicle = $schedule->vehicle;
         $seats = $vehicle->seats()->orderBy('id')->get();
 
-        // Get occupied seat IDs from active booking seats (where active_seat_key is NOT NULL)
         $occupiedSeatIds = $schedule->bookingSeats()
             ->whereNotNull('active_seat_key')
             ->pluck('seat_id')
@@ -70,19 +55,6 @@ class ScheduleService
         })->toArray();
     }
 
-    /**
-     * Check if a vehicle or driver has conflicting active schedules within the time window.
-     * Includes operational buffer time (default 60 minutes).
-     *
-     * @param int $vehicleId
-     * @param int $driverId
-     * @param Carbon|string $departureTime
-     * @param Carbon|string $arrivalTime
-     * @param int|null $excludeScheduleId
-     * @param int $bufferMinutes
-     * @return void
-     * @throws ValidationException
-     */
     public function assertNoConflict(
         int $vehicleId,
         int $driverId,
@@ -94,7 +66,6 @@ class ScheduleService
         $dep = Carbon::parse($departureTime)->subMinutes($bufferMinutes);
         $arr = Carbon::parse($arrivalTime)->addMinutes($bufferMinutes);
 
-        // Check vehicle conflict
         $conflictingVehicle = Schedule::where('vehicle_id', $vehicleId)
             ->whereIn('status', ['scheduled', 'boarding', 'departed'])
             ->when($excludeScheduleId, fn($q) => $q->where('id', '!=', $excludeScheduleId))
@@ -112,7 +83,6 @@ class ScheduleService
             ]);
         }
 
-        // Check driver conflict
         $conflictingDriver = Schedule::where('driver_id', $driverId)
             ->whereIn('status', ['scheduled', 'boarding', 'departed'])
             ->when($excludeScheduleId, fn($q) => $q->where('id', '!=', $excludeScheduleId))

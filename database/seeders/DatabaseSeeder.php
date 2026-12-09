@@ -16,7 +16,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Akun demo
         User::updateOrCreate(
             ['email' => 'admin@lintasgo.id'],
             [
@@ -37,7 +36,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Data rute
         $routesData = [
             [
                 'origin' => 'Jember',
@@ -79,7 +77,6 @@ class DatabaseSeeder extends Seeder
             );
         });
 
-        // 3. Data kendaraan dan kursi
         $vehiclesData = [
             [
                 'plate_number' => 'P 7011 LG',
@@ -130,7 +127,6 @@ class DatabaseSeeder extends Seeder
             return $vehicle;
         });
 
-        // 4. Data sopir
         $driversData = [
             [
                 'name' => 'Mark Hutabarat',
@@ -156,7 +152,6 @@ class DatabaseSeeder extends Seeder
             );
         });
 
-        // 5. Jadwal keberangkatan
         $slots = [
             [
                 'hour' => 6,

@@ -10,11 +10,6 @@ class Vehicle extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'plate_number',
         'brand',
@@ -23,11 +18,6 @@ class Vehicle extends Model
         'status',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -35,17 +25,11 @@ class Vehicle extends Model
         ];
     }
 
-    /**
-     * Get physical seats of the vehicle.
-     */
     public function seats(): HasMany
     {
         return $this->hasMany(Seat::class, 'vehicle_id');
     }
 
-    /**
-     * Get schedules assigned to this vehicle.
-     */
     public function schedules(): HasMany
     {
         return $this->hasMany(Schedule::class, 'vehicle_id');

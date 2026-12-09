@@ -104,7 +104,6 @@ class PaymentAccountController extends Controller
             ->with('success', 'Data pembayaran berhasil dihapus.');
     }
 
-    /** Bersihkan field yang tidak relevan dengan jenisnya. */
     protected function cleanData(array $data): array
     {
         if (($data['type'] ?? null) === PaymentAccount::TYPE_BANK) {
@@ -117,7 +116,6 @@ class PaymentAccountController extends Controller
         return $data;
     }
 
-    /** Hanya satu QRIS yang boleh aktif: bila yang ini aktif, nonaktifkan QRIS lainnya. */
     protected function keepSingleActiveQris(PaymentAccount $account): void
     {
         if ($account->isQris() && $account->is_active) {

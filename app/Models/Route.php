@@ -10,11 +10,6 @@ class Route extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'origin',
         'destination',
@@ -24,11 +19,6 @@ class Route extends Model
         'is_active',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -38,33 +28,21 @@ class Route extends Model
         ];
     }
 
-    /**
-     * Get schedules assigned to this route.
-     */
     public function schedules(): HasMany
     {
         return $this->hasMany(Schedule::class, 'route_id');
     }
 
-    /**
-     * Alias accessor for origin_city.
-     */
     public function getOriginCityAttribute(): string
     {
         return $this->origin;
     }
 
-    /**
-     * Alias accessor for destination_city.
-     */
     public function getDestinationCityAttribute(): string
     {
         return $this->destination;
     }
 
-    /**
-     * Formatted estimated travel duration label.
-     */
     public function getEstimatedDurationAttribute(): string
     {
         $minutes = (int) $this->estimated_duration_minutes;

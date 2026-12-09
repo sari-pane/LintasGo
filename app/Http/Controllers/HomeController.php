@@ -9,7 +9,6 @@ use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    /** Jumlah maksimum card jadwal yang ditampilkan di beranda. */
     private const SUMMARY_LIMIT = 2;
 
     public function index(): View
@@ -31,8 +30,6 @@ class HomeController extends Controller
 
             $totalSchedules = (clone $upcomingQuery)->count();
 
-            // Beranda hanya menampilkan ringkasan (maks. 2 jadwal terdekat).
-            // Daftar lengkap + pencarian ada di halaman Jadwal.
             $schedules = (clone $upcomingQuery)
                 ->with([
                     'route',

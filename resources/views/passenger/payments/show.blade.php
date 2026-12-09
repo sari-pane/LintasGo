@@ -30,7 +30,6 @@
     @endif
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- INSTRUKSI QRIS & TRANSFER BANK — data dari database -->
         <div class="lg:col-span-6 soft-card panel p-6 border border-white space-y-4">
             <div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-gold">Instruksi Pembayaran Manual</span>
@@ -86,7 +85,6 @@
             </div>
         </div>
 
-        <!-- FORM UNGGAH BUKTI BAYAR -->
         <div class="lg:col-span-6 soft-card panel p-6 border border-white space-y-4">
             <div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-maroon">Konfirmasi Pembayaran</span>
@@ -156,7 +154,8 @@
 
                     <div>
                         <label for="proof_file" class="field-label">Berkas Bukti Pembayaran (JPG, PNG, PDF • Maks 2 MB)</label>
-                        <input type="file" id="proof_file" name="proof_file" accept=".jpg,.jpeg,.png,.pdf" required class="field-input file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-maroon file:text-cream file:font-semibold cursor-pointer @error('proof_file') is-invalid @enderror">
+                        <input type="file" id="proof_file" name="proof_file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required class="field-input file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-maroon file:text-cream file:font-semibold cursor-pointer @error('proof_file') is-invalid @enderror">
+                        <p id="proof-client-error" class="field-error hidden"></p>
                         <div id="proof-preview-wrap" class="hidden mt-3 p-3 panel-sm bg-white border border-gold/30">
                             <p id="proof-file-name" class="font-semibold text-ink mb-2"></p>
                             <img id="proof-preview-img" src="" alt="Pratinjau bukti bayar" class="hidden max-h-48 rounded-xl border border-gold/25 object-contain">
@@ -177,7 +176,6 @@
 
 @push('scripts')
     <script>
-        // Countdown timer menuju payment_deadline
         const deadlineMs = {{ $booking->payment_deadline->getTimestampMs() }};
         const badgeEl = document.getElementById('payment-deadline-badge');
         if (badgeEl && {{ $booking->status === 'pending' ? 'true' : 'false' }}) {
@@ -196,7 +194,6 @@
             setInterval(updateCountdown, 1000);
         }
 
-        // Tombol salin nomor rekening
         document.querySelectorAll('[data-copy]').forEach((btn) => {
             btn.addEventListener('click', async () => {
                 const original = btn.textContent;
@@ -210,7 +207,6 @@
             });
         });
 
-        // Tampilkan pilihan rekening hanya saat metode Transfer Bank dipilih
         const bankPicker = document.getElementById('bank-account-picker');
         document.querySelectorAll('input[name="payment_method"]').forEach((radio) => {
             radio.addEventListener('change', () => {
@@ -220,18 +216,47 @@
             });
         });
 
-        // Preview file upload & loading state
         const fileInput = document.getElementById('proof_file');
         const previewWrap = document.getElementById('proof-preview-wrap');
         const previewName = document.getElementById('proof-file-name');
         const previewImg = document.getElementById('proof-preview-img');
+        const clientError = document.getElementById('proof-client-error');
+        const maxFileBytes = 2 * 1024 * 1024; // 2 MB
+        const allowedMimeTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+
         if (fileInput && previewWrap) {
             fileInput.addEventListener('change', () => {
                 const file = fileInput.files && fileInput.files[0];
+                if (clientError) {
+                    clientError.classList.add('hidden');
+                    clientError.textContent = '';
+                }
+
                 if (!file) {
                     previewWrap.classList.add('hidden');
                     return;
                 }
+
+                if (!allowedMimeTypes.includes(file.type)) {
+                    fileInput.value = '';
+                    previewWrap.classList.add('hidden');
+                    if (clientError) {
+                        clientError.textContent = 'Format file harus berupa JPG, PNG, atau PDF.';
+                        clientError.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                if (file.size > maxFileBytes) {
+                    fileInput.value = '';
+                    previewWrap.classList.add('hidden');
+                    if (clientError) {
+                        clientError.textContent = 'Ukuran file melebihi batas maksimal 2 MB.';
+                        clientError.classList.remove('hidden');
+                    }
+                    return;
+                }
+
                 previewWrap.classList.remove('hidden');
                 previewName.textContent = `File terpilih: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
                 if (file.type.startsWith('image/')) {

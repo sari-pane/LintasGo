@@ -15,9 +15,6 @@ use Laravel\Socialite\Two\InvalidStateException;
 
 class GoogleAuthController extends Controller
 {
-    /**
-     * Arahkan penumpang ke halaman autentikasi Google OAuth.
-     */
     public function redirect(): RedirectResponse
     {
         try {
@@ -30,12 +27,8 @@ class GoogleAuthController extends Controller
         }
     }
 
-    /**
-     * Tangani callback dari Google OAuth dengan validasi keamanan penuh.
-     */
     public function callback(Request $request): RedirectResponse
     {
-        // Penumpang membatalkan otorisasi di layar Google
         if ($request->filled('error')) {
             return redirect()->route('login')
                 ->with('error', 'Login menggunakan akun Google dibatalkan.');
@@ -64,7 +57,6 @@ class GoogleAuthController extends Controller
                 ->with('error', 'Data akun Google tidak lengkap. Pastikan izin email diberikan.');
         }
 
-        // Validasi email terverifikasi dari Google untuk mencegah account takeover
         $rawAttributes = method_exists($googleUser, 'getRaw')
             ? (array) $googleUser->getRaw()
             : (array) ($googleUser->user ?? []);
@@ -78,7 +70,6 @@ class GoogleAuthController extends Controller
         }
 
         $result = DB::transaction(function () use ($googleId, $email, $name) {
-            // 1. Cek berdasarkan google_id terlebih dahulu
             $userByGoogle = User::where('google_id', $googleId)->lockForUpdate()->first();
 
             if ($userByGoogle) {
@@ -94,7 +85,6 @@ class GoogleAuthController extends Controller
                 return ['user' => $userByGoogle];
             }
 
-            // 2. Cek berdasarkan email untuk pengaitan aman akun penumpang lama atau pencegahan take-over
             $userByEmail = User::whereRaw('LOWER(email) = ?', [$email])->lockForUpdate()->first();
 
             if ($userByEmail) {
@@ -118,7 +108,6 @@ class GoogleAuthController extends Controller
                 return ['user' => $userByEmail];
             }
 
-            // 3. Registrasi penumpang baru secara aman via Google OAuth
             $newUser = new User([
                 'name' => $name,
                 'email' => $email,
@@ -137,7 +126,6 @@ class GoogleAuthController extends Controller
             return redirect()->route('login')->with('error', $result['error']);
         }
 
-        /** @var User $user */
         $user = $result['user'];
 
         Auth::login($user, true);

@@ -22,7 +22,6 @@ class BookingController extends Controller
 
     public function history(Request $request): View|JsonResponse
     {
-        // Auto-expire overdue pending bookings for this passenger
         $overduePending = Booking::query()
             ->where('user_id', Auth::id())
             ->where('status', 'pending')
@@ -51,7 +50,6 @@ class BookingController extends Controller
 
     public function store(StoreBookingRequest $request): RedirectResponse|JsonResponse
     {
-        /** @var \App\Models\User $user */
         $user = Auth::user();
 
         $schedule = Schedule::findOrFail($request->validated('schedule_id'));
@@ -72,13 +70,12 @@ class BookingController extends Controller
             ], 201);
         }
 
-        return redirect()->route('passenger.bookings.show', $booking)
+        return redirect()->route('pemesanan.show', $booking)
             ->with('success', 'Pemesanan berhasil dibuat. Silakan lakukan pembayaran sebelum batas waktu.');
     }
 
     public function show(Booking $booking, Request $request): View|JsonResponse
     {
-        // Enforce data ownership
         if ($booking->user_id !== Auth::id()) {
             abort(403, 'Anda tidak memiliki hak akses untuk melihat pemesanan ini.');
         }

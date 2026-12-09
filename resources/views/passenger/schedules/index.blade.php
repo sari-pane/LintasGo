@@ -7,8 +7,7 @@
 @section('header-subtext', 'Pilih rute tujuan dan tanggal keberangkatan, lalu lanjutkan memilih kursi di kabin.')
 
 @section('main-content')
-    <!-- FORM PENCARIAN JADWAL -->
-    <section class="soft-card rounded-3xl p-5 sm:p-7 border border-white">
+    <section class="rounded-3xl bg-white/50 backdrop-blur-md p-6 border border-white/45 shadow-sm">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
             <div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-gold">Pencarian Jadwal</span>
@@ -71,13 +70,12 @@
             </div>
         </form>
 
-        <!-- QUICK DATE PILLS -->
         @if (isset($quickDates) && $quickDates->isNotEmpty())
             <div class="mt-4 pt-4 border-t border-gold/25 flex items-center gap-2 overflow-x-auto pb-1">
                 <span class="text-[11px] font-semibold text-ink/60 shrink-0 mr-1">Cepat Pilih Tanggal:</span>
                 @foreach ($quickDates as $qd)
                     <a href="{{ route('jadwal.index', array_filter(['origin' => $selectedOrigin, 'destination' => $selectedDestination, 'date' => $qd['iso']])) }}"
-                       class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition border {{ $selectedDate === $qd['iso'] ? 'bg-maroon text-cream border-maroon' : 'bg-white text-ink border-gold/30 hover:border-maroon/50' }}">
+                       class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition border {{ $selectedDate === $qd['iso'] ? 'bg-maroon text-cream border-maroon' : 'bg-white/75 text-ink border-white/60 hover:border-maroon/50' }}">
                         {{ $qd['day_label'] }}, {{ $qd['date_label'] }}
                     </a>
                 @endforeach
@@ -85,8 +83,7 @@
         @endif
     </section>
 
-    <!-- HASIL JADWAL TERSEDIA -->
-    <section class="soft-card rounded-3xl p-5 sm:p-7 border border-white">
+    <section class="rounded-3xl bg-white/50 backdrop-blur-md p-5 sm:p-7 border border-white/45 shadow-sm">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
             <div>
                 <h2 class="font-display text-2xl text-ink">Jadwal Perjalanan Tersedia</h2>
@@ -100,7 +97,7 @@
         </div>
 
         @if ($schedules->isEmpty())
-            <div class="p-8 rounded-2xl bg-white border border-gold/25 text-center space-y-2">
+            <div class="p-8 rounded-2xl bg-white/50 backdrop-blur-md border border-white/45 text-center space-y-2">
                 <p class="font-display text-xl text-ink">Belum Ada Jadwal untuk Kriteria Ini</p>
                 <p class="text-xs text-ink/70">Silakan pilih tanggal atau kombinasi rute lain, atau klik Reset Filter untuk melihat seluruh jadwal mendatang.</p>
             </div>
@@ -111,7 +108,7 @@
                         $totalSeats = $schedule->vehicle->total_seats ?? 0;
                         $availableSeats = max(0, $totalSeats - ($schedule->occupied_seats_count ?? 0));
                     @endphp
-                    <article class="rounded-2xl bg-white p-5 border border-gold/30 hover:border-maroon/50 shadow-xs transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <article class="rounded-2xl bg-white/50 backdrop-blur-md p-5 border border-white/45 shadow-sm hover:bg-white/80 hover:border-maroon/50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="flex-1 space-y-2.5">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="px-3 py-1 rounded-full bg-mist/80 text-ink text-xs font-bold border border-dusk/30">

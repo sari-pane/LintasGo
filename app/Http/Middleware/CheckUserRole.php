@@ -8,11 +8,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CheckUserRole
 {
-    /**
-     * Handle an incoming request and ensure the authenticated user has one of the allowed roles.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         if (! $request->user()) {

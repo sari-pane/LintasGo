@@ -11,11 +11,6 @@ class Schedule extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'route_id',
         'vehicle_id',
@@ -26,11 +21,6 @@ class Schedule extends Model
         'status',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -40,49 +30,31 @@ class Schedule extends Model
         ];
     }
 
-    /**
-     * Get the route of the schedule.
-     */
     public function route(): BelongsTo
     {
         return $this->belongsTo(Route::class, 'route_id');
     }
 
-    /**
-     * Get the assigned vehicle.
-     */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class, 'vehicle_id');
     }
 
-    /**
-     * Get the assigned driver.
-     */
     public function driver(): BelongsTo
     {
         return $this->belongsTo(Driver::class, 'driver_id');
     }
 
-    /**
-     * Get bookings made for this schedule.
-     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class, 'schedule_id');
     }
 
-    /**
-     * Get booking seats reserved in this schedule.
-     */
     public function bookingSeats(): HasMany
     {
         return $this->hasMany(BookingSeat::class, 'schedule_id');
     }
 
-    /**
-     * Generate a signed QR check-in token for this schedule.
-     */
     public function checkInToken(): string
     {
         $scheduleId = (int) $this->getKey();
@@ -93,9 +65,6 @@ class Schedule extends Model
         return sprintf('LG1.%d.%s', $scheduleId, self::signCheckInPayload($scheduleId));
     }
 
-    /**
-     * Verify a vehicle QR check-in token and return the schedule ID, or null if invalid.
-     */
     public static function scheduleIdFromCheckInToken(string $payload): ?int
     {
         if ((string) config('app.key') === '') {

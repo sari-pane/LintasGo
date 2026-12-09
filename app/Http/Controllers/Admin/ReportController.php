@@ -41,7 +41,6 @@ class ReportController extends Controller
                 ->count(),
         ];
 
-        // Occupancy across active/scheduled trips in date window
         $schedulesInPeriod = Schedule::query()
             ->whereBetween('departure_time', [$startDate, $endDate])
             ->with(['route', 'vehicle'])

@@ -49,7 +49,6 @@ class CheckInController extends Controller
 
     public function process(CheckInRequest $request): RedirectResponse|JsonResponse
     {
-        /** @var \App\Models\User $admin */
         $admin = Auth::user();
         $identifier = $request->validated('identifier');
 

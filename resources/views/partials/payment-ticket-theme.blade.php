@@ -1,4 +1,3 @@
-{{-- Partial Khusus Modul Anggota 3: Tema Retro-Vintage & Ambient Audio Player --}}
 <style>
     :root {
         --color-maroon: #7A1B2D;
@@ -15,7 +14,6 @@
         --side-padding-xl: 10vw;
     }
 
-    /* Utilitas Retro-Vintage */
     .bg-retro-cream { background-color: var(--color-cream) !important; }
     .bg-retro-maroon { background-color: var(--color-maroon) !important; }
     .bg-retro-vintage-red { background-color: var(--color-vintage-red) !important; }
@@ -77,7 +75,6 @@
         }
     }
 
-    /* Animasi Gelombang Suara Audio Player */
     @keyframes soundWave {
         0%, 100% { height: 4px; }
         50% { height: 16px; }
@@ -93,7 +90,6 @@
     .is-playing .wave-2 { animation: soundWave 0.9s infinite ease-in-out 0.2s; }
     .is-playing .wave-3 { animation: soundWave 0.7s infinite ease-in-out 0.4s; }
 
-    /* Aturan Cetak PDF Bersih */
     @media print {
         #ambient-audio-player, .no-print {
             display: none !important;
@@ -105,7 +101,6 @@
     }
 </style>
 
-{{-- Tombol Melayang Pemutar Musik Latar (Ambient Audio Player) --}}
 <div id="ambient-audio-player" class="no-print fixed bottom-6 right-6 z-50 flex items-center gap-3">
     <div id="ambient-tooltip" class="hidden sm:block opacity-0 pointer-events-none transition-opacity duration-300 text-xs font-semibold px-3 py-1.5 rounded-xl shadow-lg bg-[#321B1E] text-[#F9F4E4] border border-[#C78F76]">
         <span id="ambient-status-text">Musik Latar Vintage</span>
@@ -114,12 +109,10 @@
     <button type="button" id="ambient-toggle-btn" onclick="toggleAmbientMusic()"
             class="flex items-center gap-2.5 px-4 py-3 rounded-full shadow-xl transition-all duration-300 border-2 border-[#C78F76] bg-[#7A1B2D] text-[#F9F4E4] hover:scale-105 active:scale-95 focus:outline-hidden"
             title="Putar Musik Latar Vintage">
-        {{-- Ikon Speaker --}}
         <svg id="ambient-speaker-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
         </svg>
 
-        {{-- Visualizer Gelombang Halus --}}
         <div id="ambient-waves" class="flex items-center gap-1 h-4">
             <span class="wave-bar wave-1 h-1.5"></span>
             <span class="wave-bar wave-2 h-3"></span>
@@ -133,13 +126,11 @@
 </div>
 
 <script>
-    // Audio Synthesizer Menggunakan Web Audio API (Melodi Instrumental Halus Lo-Fi Vintage)
     let ambientAudioCtx = null;
     let isAmbientPlaying = false;
     let ambientTimer = null;
     let masterGain = null;
 
-    // Frekuensi Nada Akor Vintage (C maj7 -> Am7 -> Dm7 -> G7 lembut)
     const chords = [
         [261.63, 329.63, 392.00, 493.88], // C, E, G, B
         [220.00, 261.63, 329.63, 392.00], // A, C, E, G
@@ -171,16 +162,13 @@
             const osc = ambientAudioCtx.createOscillator();
             const noteGain = ambientAudioCtx.createGain();
 
-            // Tone hangat vintage (kombinasi sine & lowpass filter)
             osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
             osc.frequency.setValueAtTime(freq, ambientAudioCtx.currentTime);
 
-            // Filter frekuensi agar tidak tajam
             const filter = ambientAudioCtx.createBiquadFilter();
             filter.type = "lowpass";
             filter.frequency.setValueAtTime(650, ambientAudioCtx.currentTime);
 
-            // Envelope bunyi petikan lembut
             const startTime = ambientAudioCtx.currentTime + (idx * 0.08);
             const duration = 2.4;
 
@@ -223,16 +211,13 @@
             if (ambientTimer) clearTimeout(ambientTimer);
         }
 
-        // Tampilkan tooltip sesaat
         tooltip.style.opacity = '1';
         setTimeout(() => { tooltip.style.opacity = '0'; }, 2000);
     }
 
-    // Periksa preferensi tersimpan saat halaman dimuat
     document.addEventListener('DOMContentLoaded', function () {
         const savedState = localStorage.getItem('lintasgo_ambient_state');
         if (savedState === 'playing') {
-            // Karena kebijakan autoplay browser, musik diaktifkan saat klik pertama user
             const startOnFirstClick = () => {
                 if (localStorage.getItem('lintasgo_ambient_state') === 'playing' && !isAmbientPlaying) {
                     toggleAmbientMusic();

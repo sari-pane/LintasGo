@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Booking;
 use App\Models\Driver;
 use App\Models\Payment;
 use App\Models\Route;
@@ -14,6 +13,7 @@ use App\Services\BookingService;
 use App\Services\PaymentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Socialite\Facades\Socialite;
@@ -30,7 +30,6 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
     protected Vehicle $vehicle;
     protected Driver $driver;
     protected Schedule $schedule;
-    /** @var array<int, Seat> */
     protected array $seats = [];
 
     protected function setUp(): void
@@ -108,11 +107,9 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
         Storage::fake('local');
         config(['filesystems.payment_proof_disk' => null]);
 
-        /** @var PaymentService $paymentService */
         $paymentService = app(PaymentService::class);
         $this->assertSame('local', $paymentService->resolveProofDiskName());
 
-        /** @var BookingService $bookingService */
         $bookingService = app(BookingService::class);
         $booking = $bookingService->createBooking($this->passenger, $this->schedule, [
             ['seat_id' => $this->seats[1]->id, 'name' => 'Penumpang Satu', 'phone' => '081234567890'],
@@ -122,7 +119,7 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
         $payment = $paymentService->submitPaymentProof($booking, 'qris_manual', $proof, 150000);
 
         $this->assertStringStartsWith('payments/' . $booking->booking_code . '/', $payment->proof_path);
-        Storage::disk('local')->assertExists($payment->proof_path);
+        $this->assertTrue(Storage::disk('local')->exists($payment->proof_path));
     }
 
     public function test_payment_proof_uses_object_storage_disk_when_configured_and_streams_privately(): void
@@ -131,11 +128,9 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
         Storage::fake('s3');
         config(['filesystems.payment_proof_disk' => 's3']);
 
-        /** @var PaymentService $paymentService */
         $paymentService = app(PaymentService::class);
         $this->assertSame('s3', $paymentService->resolveProofDiskName());
 
-        /** @var BookingService $bookingService */
         $bookingService = app(BookingService::class);
         $booking = $bookingService->createBooking($this->passenger, $this->schedule, [
             ['seat_id' => $this->seats[1]->id, 'name' => 'Penumpang Satu', 'phone' => '081234567890'],
@@ -151,26 +146,22 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
             ->assertRedirect();
 
         $payment = Payment::where('booking_id', $booking->id)->firstOrFail();
-        Storage::disk('s3')->assertExists($payment->proof_path);
-        Storage::disk('local')->assertMissing($payment->proof_path);
+        $this->assertTrue(Storage::disk('s3')->exists($payment->proof_path));
+        $this->assertFalse(Storage::disk('local')->exists($payment->proof_path));
 
-        // Admin can view private proof
         $this->actingAs($this->admin)
             ->get(route('admin.payments.proof', $payment))
             ->assertOk();
 
-        // Owner passenger can view own private proof
         $this->actingAs($this->passenger)
             ->get(route('pemesanan.bayar.bukti', $payment))
             ->assertOk();
 
-        // Other passenger is forbidden (403)
         $this->actingAs($this->otherPassenger)
             ->get(route('pemesanan.bayar.bukti', $payment))
             ->assertForbidden();
 
-        // Guest is redirected to respective login pages
-        auth()->logout();
+        Auth::guard('web')->logout();
         $this->get(route('admin.payments.proof', $payment))
             ->assertRedirect('/admin/login');
         $this->get(route('pemesanan.bayar.bukti', $payment))
@@ -182,19 +173,16 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
         Storage::fake('local');
         Storage::fake('s3');
 
-        /** @var BookingService $bookingService */
         $bookingService = app(BookingService::class);
         $booking = $bookingService->createBooking($this->passenger, $this->schedule, [
             ['seat_id' => $this->seats[1]->id, 'name' => 'Penumpang Satu', 'phone' => '081234567890'],
         ]);
 
-        // Simulate legacy proof stored on local disk
         config(['filesystems.payment_proof_disk' => 'local']);
         $legacyProof = UploadedFile::fake()->create('legacy.jpg', 100, 'image/jpeg');
         $payment = app(PaymentService::class)->submitPaymentProof($booking, 'qris_manual', $legacyProof, 150000);
-        Storage::disk('local')->assertExists($payment->proof_path);
+        $this->assertTrue(Storage::disk('local')->exists($payment->proof_path));
 
-        // Switch primary disk to object storage (s3)
         config(['filesystems.payment_proof_disk' => 's3']);
 
         $this->actingAs($this->admin)
@@ -208,7 +196,6 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
 
     public function test_booking_and_payment_validations_return_clear_indonesian_errors(): void
     {
-        // Booking validation: short name, invalid phone, oversized notes, >3 seats
         $bookingResponse = $this->actingAs($this->passenger)
             ->post(route('pemesanan.store'), [
                 'schedule_id' => $this->schedule->id,
@@ -234,8 +221,6 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
         $this->assertStringContainsString('Format nomor telepon', $errors->first('passengers.0.phone'));
         $this->assertStringContainsString('maksimal 500 karakter', $errors->first('notes'));
 
-        // Payment upload validation: wrong file type & invalid amount
-        /** @var BookingService $bookingService */
         $bookingService = app(BookingService::class);
         $booking = $bookingService->createBooking($this->passenger, $this->schedule, [
             ['seat_id' => $this->seats[5]->id, 'name' => 'Penumpang Satu', 'phone' => '081234567890'],
@@ -257,7 +242,6 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
 
     public function test_admin_and_profile_validations_return_clear_indonesian_errors(): void
     {
-        // RouteController validation
         $this->actingAs($this->admin)
             ->post(route('admin.rute.store'), [
                 'origin' => 'Jember',
@@ -267,7 +251,6 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
             ])
             ->assertSessionHasErrors(['destination', 'distance_km', 'estimated_duration_minutes']);
 
-        // DriverController validation
         $this->actingAs($this->admin)
             ->post(route('admin.sopir.store'), [
                 'name' => 'A',
@@ -277,7 +260,6 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
             ])
             ->assertSessionHasErrors(['name', 'phone', 'license_number']);
 
-        // ProfileController validation
         $this->actingAs($this->passenger)
             ->put(route('profil.update'), [
                 'name' => 'X',
@@ -290,7 +272,6 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
     {
         Storage::fake('local');
 
-        // 1. Booking submit rate limit (10/min)
         for ($i = 0; $i < 10; $i++) {
             $this->actingAs($this->passenger)
                 ->postJson(route('pemesanan.store'), [])
@@ -300,7 +281,6 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
             ->postJson(route('pemesanan.store'), [])
             ->assertStatus(429);
 
-        // 2. Payment upload rate limit (10/min)
         $booking = app(BookingService::class)->createBooking($this->passenger, $this->schedule, [
             ['seat_id' => $this->seats[1]->id, 'name' => 'Penumpang Satu', 'phone' => '081234567890'],
         ]);
@@ -314,7 +294,6 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
             ->postJson(route('pemesanan.bayar.store', $booking), [])
             ->assertStatus(429);
 
-        // 3. Admin payment verification rate limit (30/min)
         $payment = app(PaymentService::class)->submitPaymentProof(
             $booking,
             'qris_manual',
@@ -331,7 +310,6 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
             ->postJson(route('admin.payments.verify', $payment), [])
             ->assertStatus(429);
 
-        // 4. Admin check-in rate limit (60/min)
         for ($i = 0; $i < 60; $i++) {
             $this->actingAs($this->admin)
                 ->postJson(route('admin.checkin.process'), [])
@@ -341,8 +319,7 @@ class PaymentStorageValidationAndRateLimitingTest extends TestCase
             ->postJson(route('admin.checkin.process'), [])
             ->assertStatus(429);
 
-        // 5. OAuth rate limit (10/min)
-        auth()->logout();
+        Auth::guard('web')->logout();
         Socialite::fake('google');
         for ($i = 0; $i < 10; $i++) {
             $this->get(route('auth.google'))->assertRedirect();

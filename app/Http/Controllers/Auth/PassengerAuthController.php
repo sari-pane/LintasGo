@@ -43,7 +43,6 @@ class PassengerAuthController extends Controller
             RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
 
-            /** @var User $user */
             $user = Auth::user();
 
             if ($user->role === 'admin') {

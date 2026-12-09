@@ -8,17 +8,7 @@
         <h2 class="font-display text-2xl text-ink mt-2">Login Administrator</h2>
     </div>
 
-    @if (session('success'))
-        <div class="mb-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if (session('error'))
-        <div class="mb-4 p-3 rounded-2xl bg-red-50 border border-vred/30 text-vred text-xs font-semibold">
-            {{ session('error') }}
-        </div>
-    @endif
+    @include('partials.auth-alerts')
 
     <form method="POST" action="{{ route('admin.login.attempt') }}" class="space-y-4">
         @csrf

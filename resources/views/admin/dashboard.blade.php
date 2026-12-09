@@ -4,7 +4,6 @@
 @section('page-subtitle', 'Buka sampul buku untuk melihat manifest penumpang, laporan pendapatan, dan verifikasi pembayaran dengan stempel.')
 
 @section('admin-content')
-    <!-- RINGKASAN METRIK -->
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div class="soft-card rounded-2xl p-4 border border-white">
             <span class="text-[10px] font-bold uppercase text-ink/60 block">Pesanan Hari Ini</span>
@@ -32,7 +31,6 @@
         </div>
     </div>
 
-    <!-- BARIS KONTROL BUKU HARDCOVER -->
     <div class="soft-card rounded-[2rem] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 border-2 border-white/85">
         <div>
             <h2 class="font-display text-xl sm:text-2xl text-ink">Buku Hardcover Arsip Operasional</h2>
@@ -51,11 +49,9 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- BUKU HARDCOVER 3D (8 KOLOM) -->
         <div class="lg:col-span-8 book-scene flex justify-center">
             <div id="admin-hardcover-book" class="book-wrapper w-full h-[460px] rounded-r-[2rem] rounded-l-xl relative">
 
-                <!-- SAMPUL KULIT MAROON HARDCOVER -->
                 <div onclick="toggleHardcoverBook()" class="book-cover-front absolute inset-0 z-30 cursor-pointer rounded-r-[2rem] rounded-l-xl">
                     <div class="book-cover-front-outer leather-maroon rounded-r-[2rem] rounded-l-xl border-2 border-gold/60 p-7 flex flex-col justify-between">
                         <div class="ml-4 border-2 border-gold/50 rounded-3xl h-full p-6 flex flex-col items-center justify-between text-center">
@@ -84,10 +80,8 @@
                     </div>
                 </div>
 
-                <!-- LEMBAR KERTAS CREAM DI DALAM BUKU -->
                 <div id="admin-book-paper" class="w-full h-full bg-[#FDFBF4] text-ink rounded-r-[2rem] rounded-l-xl shadow-xl border-r-8 border-b-8 border-gold/30 p-6 flex flex-col justify-between relative overflow-hidden">
 
-                    <!-- HALAMAN 1: MANIFEST PENUMPANG -->
                     <div id="book-content-1" class="h-full flex flex-col justify-between overflow-hidden">
                         <div class="overflow-y-auto pr-1">
                             <div class="flex items-center justify-between border-b-2 border-maroon/20 pb-2.5 mb-3">
@@ -133,7 +127,6 @@
                         </div>
                     </div>
 
-                    <!-- HALAMAN 2: LAPORAN PENDAPATAN -->
                     <div id="book-content-2" class="hidden h-full flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between border-b-2 border-maroon/20 pb-2.5 mb-4">
@@ -173,7 +166,6 @@
             </div>
         </div>
 
-        <!-- KARTU VERIFIKASI STRUK & STEMPEL 3D (4 KOLOM) -->
         <div class="lg:col-span-4 soft-card rounded-[2.2rem] p-6 flex flex-col gap-4 border-2 border-white/85">
             <div class="flex items-center justify-between">
                 <h3 class="font-display text-xl text-ink">Verifikasi Pembayaran</h3>

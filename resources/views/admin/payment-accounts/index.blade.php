@@ -5,7 +5,6 @@
 
 @section('admin-content')
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        <!-- DAFTAR REKENING -->
         <div class="xl:col-span-8 soft-card panel p-6 border-2 border-white/85">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <h2 class="font-display text-2xl text-ink">Daftar Tujuan Pembayaran</h2>
@@ -72,7 +71,6 @@
             </p>
         </div>
 
-        <!-- PRATINJAU QRIS AKTIF -->
         <div class="xl:col-span-4 soft-card panel p-6 border-2 border-white/85 space-y-3">
             <h3 class="font-display text-xl text-ink">Pratinjau QRIS Aktif</h3>
             @if ($activeQris && $qrisPreviewPayload)

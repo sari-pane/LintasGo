@@ -8,7 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // 1. Tabel rekening bank dan QRIS tujuan pembayaran (dikelola admin)
         Schema::create('payment_accounts', function (Blueprint $table) {
             $table->id();
             $table->enum('type', ['bank', 'qris']);
@@ -16,7 +15,7 @@ return new class extends Migration
             $table->string('account_number', 50);            // no. rekening (bank) / NMID (qris)
             $table->string('account_name', 150);             // atas nama (bank) / nama merchant (qris)
             $table->string('merchant_city', 50)->nullable(); // khusus qris
-            $table->text('qris_payload')->nullable();        // khusus qris: string QRIS statis resmi (opsional)
+            $table->text('qris_payload')->nullable();        // khusus qris
             $table->text('instructions')->nullable();        // catatan tambahan untuk penumpang
             $table->boolean('is_active')->default(true);
             $table->timestamps();
@@ -25,7 +24,6 @@ return new class extends Migration
             $table->index(['type', 'is_active'], 'idx_payment_account_type_active');
         });
 
-        // 2. Catat rekening/QRIS tujuan yang dipakai pada setiap percobaan pembayaran
         Schema::table('payments', function (Blueprint $table) {
             $table->foreignId('payment_account_id')
                 ->nullable()

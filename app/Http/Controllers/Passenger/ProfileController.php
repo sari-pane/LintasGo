@@ -31,7 +31,6 @@ class ProfileController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
-        /** @var \App\Models\User $user */
         $user = Auth::user();
 
         $hasPassword = ! empty($user->password);
@@ -67,7 +66,7 @@ class ProfileController extends Controller
             $user->password = Hash::make($validated['new_password']);
         }
 
-        $user->save();
+        $user = Auth::user();
 
         return redirect()->route('profil.show')->with('success', 'Profil akun berhasil diperbarui.');
     }

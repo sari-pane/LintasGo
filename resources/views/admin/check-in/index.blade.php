@@ -5,9 +5,7 @@
 
 @section('admin-content')
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- KOLOM KIRI: PEMINDAI KAMERA & INPUT MANUAL (7 KOLOM) -->
         <div class="lg:col-span-7 space-y-5">
-            <!-- Box Kamera QR -->
             <div class="soft-card rounded-[2.2rem] border-2 border-white/85 overflow-hidden">
                 <div class="p-5 border-b border-gold/25 flex items-center justify-between gap-3">
                     <h2 class="font-display text-lg text-ink">Pemindai QR Code Kamera</h2>
@@ -37,7 +35,6 @@
                 </div>
             </div>
 
-            <!-- Box Input Manual -->
             <div class="soft-card rounded-[2.2rem] p-6 border-2 border-white/85 space-y-3">
                 <h2 class="font-display text-lg text-ink">Input Kode Tiket / QR Identifier Manual</h2>
                 <form id="checkin-form" method="POST" action="{{ route('admin.checkin.process') }}" onsubmit="submitCheckin(event)" class="space-y-3">
@@ -54,7 +51,6 @@
                 </form>
             </div>
 
-            <!-- Hasil Validasi Instan -->
             <div id="result-box" class="hidden rounded-[2rem] p-6 transition duration-200 shadow-sm border-2">
                 <div class="flex items-start gap-4">
                     <div id="result-icon-container" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0"></div>
@@ -85,7 +81,6 @@
             </div>
         </div>
 
-        <!-- KOLOM KANAN: RIWAYAT CHECK-IN HARI INI (5 KOLOM) -->
         <div class="lg:col-span-5 space-y-5">
             <div class="soft-card rounded-[2.2rem] border-2 border-white/85 overflow-hidden">
                 <div class="p-5 border-b border-gold/25 flex items-center justify-between">

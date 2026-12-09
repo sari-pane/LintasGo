@@ -7,7 +7,6 @@ use Illuminate\Database\Seeder;
 
 class PaymentAccountSeeder extends Seeder
 {
-    /** Aman dijalankan berulang (updateOrCreate). */
         public function run(): void
     {
         $accounts = [

@@ -24,13 +24,18 @@ class ScheduleController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
+        $validated = $request->validate([
+            'date' => ['nullable', 'date'],
+            'status' => ['nullable', 'in:scheduled,departed,arrived,cancelled'],
+        ]);
+        
         $query = Schedule::query()->with(['route', 'vehicle', 'driver']);
 
-        if ($request->filled('date')) {
+        if (! empty($validated['date'])) {
             $query->whereDate('departure_time', $request->date);
         }
 
-        if ($request->filled('status')) {
+        if (! empty($validated['status'])) {
             $query->where('status', $request->status);
         }
 

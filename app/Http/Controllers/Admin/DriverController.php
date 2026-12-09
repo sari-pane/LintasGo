@@ -27,26 +27,7 @@ class DriverController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:150'],
-            'phone' => ['required', 'string', 'min:6', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
-            'license_number' => ['required', 'string', 'min:4', 'max:50', 'unique:drivers,license_number'],
-            'status' => ['required', 'in:active,inactive'],
-        ], [
-            'name.required' => 'Nama sopir wajib diisi.',
-            'name.min' => 'Nama sopir minimal 2 karakter.',
-            'name.max' => 'Nama sopir maksimal 150 karakter.',
-            'phone.required' => 'Nomor telepon wajib diisi.',
-            'phone.min' => 'Nomor telepon sopir minimal 6 karakter.',
-            'phone.max' => 'Nomor telepon sopir maksimal 20 karakter.',
-            'phone.regex' => 'Format nomor telepon sopir tidak valid.',
-            'license_number.required' => 'Nomor SIM wajib diisi.',
-            'license_number.min' => 'Nomor SIM minimal 4 karakter.',
-            'license_number.max' => 'Nomor SIM maksimal 50 karakter.',
-            'license_number.unique' => 'Nomor SIM sudah terdaftar.',
-            'status.required' => 'Status sopir wajib dipilih.',
-            'status.in' => 'Status sopir tidak valid.',
-        ]);
+        $validated = $this->validateDriver($request);
 
         Driver::create($validated);
 
@@ -61,26 +42,7 @@ class DriverController extends Controller
 
     public function update(Request $request, Driver $driver): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:150'],
-            'phone' => ['required', 'string', 'min:6', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
-            'license_number' => ['required', 'string', 'min:4', 'max:50', 'unique:drivers,license_number,' . $driver->id],
-            'status' => ['required', 'in:active,inactive'],
-        ], [
-            'name.required' => 'Nama sopir wajib diisi.',
-            'name.min' => 'Nama sopir minimal 2 karakter.',
-            'name.max' => 'Nama sopir maksimal 150 karakter.',
-            'phone.required' => 'Nomor telepon wajib diisi.',
-            'phone.min' => 'Nomor telepon sopir minimal 6 karakter.',
-            'phone.max' => 'Nomor telepon sopir maksimal 20 karakter.',
-            'phone.regex' => 'Format nomor telepon sopir tidak valid.',
-            'license_number.required' => 'Nomor SIM wajib diisi.',
-            'license_number.min' => 'Nomor SIM minimal 4 karakter.',
-            'license_number.max' => 'Nomor SIM maksimal 50 karakter.',
-            'license_number.unique' => 'Nomor SIM sudah terdaftar.',
-            'status.required' => 'Status sopir wajib dipilih.',
-            'status.in' => 'Status sopir tidak valid.',
-        ]);
+        $validated = $this->validateDriver($request, $driver->id);
 
         $driver->update($validated);
 
@@ -100,5 +62,31 @@ class DriverController extends Controller
 
         return redirect()->route('admin.sopir.index')
             ->with('success', 'Data sopir berhasil dihapus.');
+    }
+
+    private function validateDriver(Request $request, ?int $driverId = null): array
+    {
+        $uniqueRule = $driverId ? "unique:drivers,license_number,{$driverId}" : 'unique:drivers,license_number';
+
+        return $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:150'],
+            'phone' => ['required', 'string', 'min:6', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
+            'license_number' => ['required', 'string', 'min:4', 'max:50', $uniqueRule],
+            'status' => ['required', 'in:active,inactive'],
+        ], [
+            'name.required' => 'Nama sopir wajib diisi.',
+            'name.min' => 'Nama sopir minimal 2 karakter.',
+            'name.max' => 'Nama sopir maksimal 150 karakter.',
+            'phone.required' => 'Nomor telepon wajib diisi.',
+            'phone.min' => 'Nomor telepon sopir minimal 6 karakter.',
+            'phone.max' => 'Nomor telepon sopir maksimal 20 karakter.',
+            'phone.regex' => 'Format nomor telepon sopir tidak valid.',
+            'license_number.required' => 'Nomor SIM wajib diisi.',
+            'license_number.min' => 'Nomor SIM minimal 4 karakter.',
+            'license_number.max' => 'Nomor SIM maksimal 50 karakter.',
+            'license_number.unique' => 'Nomor SIM sudah terdaftar.',
+            'status.required' => 'Status sopir wajib dipilih.',
+            'status.in' => 'Status sopir tidak valid.',
+        ]);
     }
 }

@@ -92,7 +92,6 @@
   PUT       profil ................................ profil.update › Passenger\ProfileController@update
   GET|HEAD  register ........................ register › Auth\PassengerAuthController@showRegisterForm
   POST      register ........................ register.attempt › Auth\PassengerAuthController@register
-  GET|HEAD  review-armada ........................................... armada.review › routes/web.php:8
   GET|HEAD  tiket ..................................... tiket.index › Passenger\TicketController@index
   GET|HEAD  tiket/{ticket} .............................. tiket.show › Passenger\TicketController@show
 

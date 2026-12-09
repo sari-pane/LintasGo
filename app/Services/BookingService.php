@@ -14,37 +14,21 @@ use Illuminate\Validation\ValidationException;
 
 class BookingService
 {
-    /**
-     * Create a new booking for a passenger.
-     * Enforces: max 3 seats, seat ownership by schedule vehicle, server-side price calculation,
-     * database pessimistic row locking, and unique active_seat_key.
-     *
-     * @param User $user
-     * @param Schedule $schedule
-     * @param array<int, array{seat_id: int, name: string, phone?: string|null}> $passengers
-     * @param string|null $notes
-     * @param string|null $pickupAddress
-     * @return Booking
-     * @throws ValidationException
-     */
     public function createBooking(User $user, Schedule $schedule, array $passengers, ?string $notes = null, ?string $pickupAddress = null): Booking
     {
-        // Rule 1: Maximum 3 seats per booking transaction
         $count = count($passengers);
         if ($count < 1 || $count > 3) {
-            throw ValidationException::withMessages([
+            throw ValidationException::withMessages([-
                 'passengers' => 'Pemesanan harus berisi minimal 1 dan maksimal 3 kursi dalam satu transaksi.',
             ]);
         }
 
-        // Rule 2: Ensure schedule is available
         if ($schedule->status !== 'scheduled' || $schedule->departure_time->isPast()) {
             throw ValidationException::withMessages([
                 'schedule_id' => 'Jadwal perjalanan tidak tersedia untuk pemesanan tiket.',
             ]);
         }
 
-        // Rule 3: Check for duplicate seat selections within the request itself
         $requestedSeatIds = array_column($passengers, 'seat_id');
         if (count($requestedSeatIds) !== count(array_unique($requestedSeatIds))) {
             throw ValidationException::withMessages([
@@ -52,7 +36,6 @@ class BookingService
             ]);
         }
 
-        // Rule 4: Verify that all selected seats genuinely belong to the vehicle assigned to this schedule
         $validSeatCount = Seat::where('vehicle_id', $schedule->vehicle_id)
             ->whereIn('id', $requestedSeatIds)
             ->count();
@@ -63,13 +46,9 @@ class BookingService
             ]);
         }
 
-        // Rule 5: Calculate total price strictly on the server
         $totalAmount = (float) $schedule->price * $count;
-
-        // Execute inside database transaction with pessimistic row locking
         try {
             return DB::transaction(function () use ($user, $schedule, $passengers, $requestedSeatIds, $count, $totalAmount, $notes, $pickupAddress) {
-                // Pessimistic locking: Check if any requested seat is actively reserved
                 $occupiedSeatIds = BookingSeat::where('schedule_id', $schedule->id)
                     ->whereIn('seat_id', $requestedSeatIds)
                     ->whereNotNull('active_seat_key')
@@ -83,10 +62,8 @@ class BookingService
                     ]);
                 }
 
-                // Generate unique booking code
                 $bookingCode = $this->generateUniqueBookingCode();
 
-                // Create booking record
                 $booking = new Booking();
                 $booking->booking_code = $bookingCode;
                 $booking->user_id = $user->id;
@@ -99,7 +76,6 @@ class BookingService
                 $booking->pickup_address = $pickupAddress !== null ? trim($pickupAddress) : null;
                 $booking->save();
 
-                // Create booking seats with active_seat_key
                 foreach ($passengers as $p) {
                     $bookingSeat = new BookingSeat();
                     $bookingSeat->booking_id = $booking->id;
@@ -114,7 +90,6 @@ class BookingService
                 return $booking->load(['bookingSeats.seat', 'schedule.route', 'schedule.vehicle']);
             });
         } catch (QueryException $e) {
-            // MySQL error 1062 = Duplicate entry for active_seat_key
             if (isset($e->errorInfo[1]) && $e->errorInfo[1] === 1062) {
                 throw ValidationException::withMessages([
                     'seats' => 'Kursi yang Anda pilih baru saja diambil oleh pemesan lain.',
@@ -124,15 +99,6 @@ class BookingService
         }
     }
 
-    /**
-     * Cancel an active booking and release its seats.
-     *
-     * @param Booking $booking
-     * @param User $actor
-     * @param string|null $reason
-     * @return void
-     * @throws ValidationException
-     */
     public function cancelBooking(Booking $booking, User $actor, ?string $reason = null): void
     {
         if ($actor->id !== $booking->user_id && ! $actor->isAdmin()) {
@@ -159,12 +125,6 @@ class BookingService
         });
     }
 
-    /**
-     * Expire a pending booking when payment deadline passes and release its seats.
-     *
-     * @param Booking $booking
-     * @return void
-     */
     public function expireBooking(Booking $booking): void
     {
         if ($booking->status === 'pending' && $booking->payment_deadline && now()->isAfter($booking->payment_deadline)) {
@@ -184,11 +144,6 @@ class BookingService
         }
     }
 
-    /**
-     * Generate an unpredictable, unique booking code.
-     *
-     * @return string
-     */
     private function generateUniqueBookingCode(): string
     {
         do {

@@ -19,7 +19,6 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- INFO PERJALANAN & KURSI (8 KOLOM) -->
         <div class="lg:col-span-8 space-y-5">
             <div class="soft-card rounded-[2.2rem] p-6 border-2 border-white/85 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gold/25 pb-3">
@@ -95,7 +94,6 @@
                 </div>
             </div>
 
-            <!-- RIWAYAT UPAYA PEMBAYARAN -->
             <div class="soft-card rounded-[2.2rem] p-6 border-2 border-white/85">
                 <h3 class="font-display text-lg text-ink mb-3">Riwayat Pembayaran</h3>
                 @if ($booking->payments->isEmpty())
@@ -122,7 +120,6 @@
             </div>
         </div>
 
-        <!-- PANEL AKSI PEMESANAN (4 KOLOM) -->
         <div class="lg:col-span-4 soft-card rounded-[2.2rem] p-6 border-2 border-white/85 space-y-4">
             <h3 class="font-display text-xl text-ink">Aksi Pemesanan</h3>
 

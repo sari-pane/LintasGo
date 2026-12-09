@@ -12,14 +12,18 @@ class BookingController extends Controller
 {
     public function index(Request $request): View|JsonResponse
     {
+        $validated = $request->validate([
+            'status' => ['nullable', 'in:pending,waiting_verification,confirmed,cancelled,expired'],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
         $query = Booking::query()->with(['user', 'schedule.route', 'schedule.vehicle']);
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+       if (! empty($validated['status'])) {
+            $query->where('status', $validated['status']);
         }
 
-        if ($request->filled('search')) {
-            $search = $request->search;
+        if (! empty($validated['search'])) {
+            $search = $validated['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('booking_code', 'like', "%{$search}%")
                   ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));

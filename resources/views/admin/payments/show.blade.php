@@ -14,7 +14,6 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- BUKTI TRANSFER PRIVAT (7 KOLOM) -->
         <div class="lg:col-span-7 soft-card rounded-[2.2rem] p-6 border-2 border-white/85 space-y-4">
             <div class="flex items-center justify-between">
                 <h2 class="font-display text-xl text-ink">Berkas Bukti Pembayaran (Privat)</h2>
@@ -43,7 +42,6 @@
             </div>
         </div>
 
-        <!-- RINCIAN & AKSI STEMPEL ADMIN (5 KOLOM) -->
         <div class="lg:col-span-5 soft-card rounded-[2.2rem] p-6 border-2 border-white/85 space-y-4 text-xs">
             <h3 class="font-display text-2xl text-ink">Keputusan Verifikasi</h3>
 

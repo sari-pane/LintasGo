@@ -46,7 +46,6 @@ class PaymentAccount extends Model
         return $query->orderBy('provider_name');
     }
 
-    /** QRIS yang sedang aktif (hanya satu yang boleh aktif dalam satu waktu). */
     public static function activeQris(): ?self
     {
         return static::query()->active()->qris()->ordered()->first();

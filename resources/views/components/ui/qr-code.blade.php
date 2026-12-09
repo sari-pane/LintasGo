@@ -1,5 +1,3 @@
-{{-- Pemakaian: <x-ui.qr-code :value="$string" :size="176" label="..." />
-     QR digambar di browser dengan qrcode-generator (library yang sama dengan halaman e-tiket). --}}
 @props(['value', 'size' => 176, 'label' => 'Kode QR'])
 
 @php($qrId = 'qr-' . \Illuminate\Support\Str::random(8))

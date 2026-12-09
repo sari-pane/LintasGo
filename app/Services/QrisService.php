@@ -7,11 +7,6 @@ use App\Models\PaymentAccount;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
-/**
- * Membuat payload QRIS (format EMVCo / TLV) dari data rekening di database.
- * QR statis dirakit dari data merchant, lalu per pemesanan diubah menjadi QR DINAMIS:
- * nominal (tag 54) dan kode booking (tag 62-05) ditanam, CRC16 dihitung ulang.
- */
 class QrisService
 {
     public function buildStaticPayload(PaymentAccount $account): string
@@ -44,7 +39,7 @@ class QrisService
     public function toDynamicPayload(string $payload, float $amount, ?string $reference = null): string
     {
         $fields = $this->parse($payload);
-        unset($fields['63']);             // CRC lama dibuang, dihitung ulang di assemble()
+        unset($fields['63']);             
 
         $fields['01'] = '12';             // 12 = QR dinamis
         $fields['54'] = $this->formatAmount($amount);
@@ -58,7 +53,6 @@ class QrisService
         return $this->assemble($fields);
     }
 
-    /** Struktur TLV benar dan checksum CRC16 cocok. */
     public function isValid(?string $payload): bool
     {
         $payload = preg_replace('/\s+/', '', (string) $payload);
@@ -144,7 +138,6 @@ class QrisService
         return $tag . str_pad((string) $length, 2, '0', STR_PAD_LEFT) . $value;
     }
 
-    /** CRC-16/CCITT-FALSE (polinomial 0x1021, awal 0xFFFF) sesuai standar EMVCo. */
     protected function crc16(string $data): string
     {
         $crc = 0xFFFF;

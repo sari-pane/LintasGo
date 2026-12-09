@@ -48,15 +48,35 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block font-semibold text-ink mb-1">Nama Lengkap</label>
-                    <input type="text" name="name" value="{{ old('name', $user->name) }}" required class="w-full px-4 py-2.5 rounded-2xl bg-white border border-gold/40 text-sm text-ink focus:outline-none focus:border-maroon">
+                    <label for="name" class="block font-semibold text-ink mb-1">Nama Lengkap</label>
+                    <input
+                        id="name"
+                        type="text"
+                        name="name"
+                        value="{{ old('name', $user->name) }}"
+                        minlength="2"
+                        maxlength="255"
+                        required
+                        class="w-full px-4 py-2.5 rounded-2xl bg-white border @error('name') border-vred @else border-gold/40 @enderror text-sm text-ink focus:outline-none focus:border-maroon"
+                    >
                     @error('name')
                         <p class="text-vred mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
-                    <label class="block font-semibold text-ink mb-1">Nomor Telepon / WhatsApp</label>
-                    <input type="tel" name="phone" value="{{ old('phone', $user->phone) }}" required class="w-full px-4 py-2.5 rounded-2xl bg-white border border-gold/40 text-sm text-ink focus:outline-none focus:border-maroon">
+                    <label for="phone" class="block font-semibold text-ink mb-1">Nomor Telepon / WhatsApp</label>
+                    <input
+                        id="phone"
+                        type="tel"
+                        name="phone"
+                        value="{{ old('phone', $user->phone) }}"
+                        minlength="6"
+                        maxlength="20"
+                        pattern="[0-9+\-\s()]+"
+                        title="Gunakan angka, spasi, +, -, atau tanda kurung (6–20 karakter)"
+                        required
+                        class="w-full px-4 py-2.5 rounded-2xl bg-white border @error('phone') border-vred @else border-gold/40 @enderror text-sm text-ink focus:outline-none focus:border-maroon"
+                    >
                     @error('phone')
                         <p class="text-vred mt-1">{{ $message }}</p>
                     @enderror
@@ -70,23 +90,43 @@
                 <div class="grid grid-cols-1 {{ empty($user->password) ? 'sm:grid-cols-2' : 'sm:grid-cols-3' }} gap-3">
                     @if (! empty($user->password))
                         <div>
-                            <label class="block font-semibold text-ink mb-1">Password Saat Ini</label>
-                            <input type="password" name="current_password" maxlength="64" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-gold/40 text-ink focus:outline-none focus:border-maroon">
+                            <label for="current_password" class="block font-semibold text-ink mb-1">Password Saat Ini</label>
+                            <input
+                                id="current_password"
+                                type="password"
+                                name="current_password"
+                                maxlength="64"
+                                class="w-full px-3.5 py-2.5 rounded-2xl bg-white border @error('current_password') border-vred @else border-gold/40 @enderror text-ink focus:outline-none focus:border-maroon"
+                            >
                             @error('current_password')
                                 <p class="text-vred mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                     @endif
                     <div>
-                        <label class="block font-semibold text-ink mb-1">Password Baru (8–64 Karakter)</label>
-                        <input type="password" name="new_password" minlength="8" maxlength="64" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-gold/40 text-ink focus:outline-none focus:border-maroon">
+                        <label for="new_password" class="block font-semibold text-ink mb-1">Password Baru (8–64 Karakter)</label>
+                        <input
+                            id="new_password"
+                            type="password"
+                            name="new_password"
+                            minlength="8"
+                            maxlength="64"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border @error('new_password') border-vred @else border-gold/40 @enderror text-ink focus:outline-none focus:border-maroon"
+                        >
                         @error('new_password')
                             <p class="text-vred mt-1">{{ $message }}</p>
                         @enderror
                     </div>
                     <div>
-                        <label class="block font-semibold text-ink mb-1">Konfirmasi Baru</label>
-                        <input type="password" name="new_password_confirmation" minlength="8" maxlength="64" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-gold/40 text-ink focus:outline-none focus:border-maroon">
+                        <label for="new_password_confirmation" class="block font-semibold text-ink mb-1">Konfirmasi Baru</label>
+                        <input
+                            id="new_password_confirmation"
+                            type="password"
+                            name="new_password_confirmation"
+                            minlength="8"
+                            maxlength="64"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border @error('new_password_confirmation') border-vred @else border-gold/40 @enderror text-ink focus:outline-none focus:border-maroon"
+                        >
                         @error('new_password_confirmation')
                             <p class="text-vred mt-1">{{ $message }}</p>
                         @enderror

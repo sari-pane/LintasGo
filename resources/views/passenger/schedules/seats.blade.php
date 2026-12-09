@@ -17,12 +17,10 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- AREA KABIN 3D INTERAKTIF (8 KOLOM) -->
         <div class="lg:col-span-8 flex flex-col gap-4">
             <div class="relative h-[430px] sm:h-[490px] organic-frame overflow-hidden bg-gradient-to-b from-mist/80 to-cream">
                 <div id="cabin-stage-holder" class="absolute inset-0 w-full h-full"></div>
 
-                <!-- Kontrol Sudut Pandang Kamera -->
                 <div class="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
                     <div class="soft-card p-1.5 rounded-full flex items-center gap-1 pointer-events-auto">
                         <button type="button" onclick="setCabinCam('top')" id="cam-btn-top" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-maroon text-cream shadow transition cursor-pointer">
@@ -41,7 +39,6 @@
                     </div>
                 </div>
 
-                <!-- Legenda Status Kursi -->
                 <div class="absolute bottom-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
                     <div class="soft-card px-4 py-2 rounded-full flex items-center gap-4 text-xs font-semibold pointer-events-auto">
                         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#68967B] inline-block"></span> Tersedia</span>
@@ -54,7 +51,6 @@
                 </div>
             </div>
 
-            <!-- Denah Pill Kursi Sinkron dengan 3D (Akses Cepat) -->
             <div class="soft-card rounded-[2rem] p-5 border-2 border-white/85">
                 <span class="text-xs font-bold text-ink block mb-3">Daftar Kursi Armada ({{ $schedule->vehicle->plate_number }}):</span>
                 <div class="flex flex-wrap gap-2">
@@ -73,7 +69,6 @@
             </div>
         </div>
 
-        <!-- FORM DATA PENUMPANG & PEMESANAN (4 KOLOM) -->
         <form method="POST" action="{{ route('pemesanan.store') }}" id="booking-form" class="lg:col-span-4 soft-card rounded-[2.2rem] p-6 flex flex-col gap-4 border-2 border-white/85">
             @csrf
             <input type="hidden" name="schedule_id" value="{{ $schedule->id }}">
@@ -127,7 +122,7 @@
 @endsection
 
 @push('scripts')
-    @include('partials.three-vehicle-script')
+    <script src="{{ asset('js/three-vehicle.js') }}"></script>
     <script>
         const dbSeats = @json($seats);
         const ticketPrice = {{ (float) $schedule->price }};
@@ -186,7 +181,6 @@
                 return;
             }
 
-            // Preserve typed passenger inputs before re-rendering
             document.querySelectorAll('[data-seat-input]').forEach(input => {
                 const sId = input.getAttribute('data-seat-input');
                 const field = input.getAttribute('data-field');

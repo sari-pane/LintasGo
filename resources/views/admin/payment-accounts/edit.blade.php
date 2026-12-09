@@ -13,7 +13,6 @@
             </form>
         </div>
 
-        {{-- Pratinjau QR di samping (hanya untuk QRIS), berubah langsung saat gambar diunggah --}}
         <div data-only="qris" class="xl:col-span-4 soft-card panel p-6 border-2 border-white/85 space-y-3 xl:sticky xl:top-44">
             <h3 class="font-display text-xl text-ink">Pratinjau QR</h3>
             <div class="flex justify-center">

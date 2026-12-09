@@ -1,4 +1,3 @@
-{{-- Latar pemandangan: gunung, bukit, sawah bertingkat, dan jalan. Murni SVG, tanpa gambar dari luar. --}}
 <svg class="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
         <linearGradient id="sc-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7F9FD0"/><stop offset="1" stop-color="#B9CCE8"/></linearGradient>

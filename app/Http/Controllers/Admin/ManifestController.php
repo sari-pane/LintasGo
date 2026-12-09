@@ -8,15 +8,12 @@ use Illuminate\Http\Request;
 
 class ManifestController extends Controller
 {
-    /**
-     * Tampilkan daftar seluruh jadwal keberangkatan untuk dipilih admin.
-     */
     public function index(Request $request)
     {
-        // Otorisasi admin
-        if (! auth()->check() || auth()->user()->role !== 'admin') {
-            abort(403, 'Akses tidak sah. Halaman ini hanya dapat diakses oleh Administrator.');
-        }
+        $validated = $request->validate([
+            'date' => ['nullable', 'date'],
+            'status' => ['nullable', 'in:scheduled,departed,arrived,cancelled'],
+        ]);
 
         $query = Schedule::with(['route', 'vehicle', 'driver'])
             ->withCount(['bookingSeats as confirmed_seats_count' => function ($q) {
@@ -25,13 +22,11 @@ class ManifestController extends Controller
                 });
             }]);
 
-        // Filter berdasarkan tanggal jika ada
-        if ($request->filled('date')) {
+        if (! empty($validated['date'])) {
             $query->whereDate('departure_time', $request->date);
         }
 
-        // Filter berdasarkan status jadwal jika ada
-        if ($request->filled('status')) {
+        if (! empty($validated['status'])) {
             $query->where('status', $request->status);
         }
 
@@ -40,16 +35,8 @@ class ManifestController extends Controller
         return view('admin.manifest.index', compact('schedules'));
     }
 
-    /**
-     * Tampilkan manifest penumpang resmi untuk jadwal tertentu.
-     */
     public function show(Schedule $schedule)
     {
-        // Otorisasi admin
-        if (! auth()->check() || auth()->user()->role !== 'admin') {
-            abort(403, 'Akses tidak sah. Halaman ini hanya dapat diakses oleh Administrator.');
-        }
-
         $schedule->load([
             'route',
             'vehicle.seats' => fn ($q) => $q->orderBy('id'),
@@ -58,7 +45,6 @@ class ManifestController extends Controller
                 ->with(['booking.user', 'seat', 'ticket.checkedInBy']),
         ]);
 
-        // Ambil semua booking_seats dengan booking berstatus confirmed
         $bookingSeats = $schedule->bookingSeats()
             ->whereHas('booking', function ($q) {
                 $q->where('status', 'confirmed');
