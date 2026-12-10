@@ -143,7 +143,9 @@
             @endif
 
             @if (in_array($booking->status, ['pending', 'waiting_verification']))
-                <form method="POST" action="{{ route('pemesanan.batal', $booking) }}" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pemesanan ini? Kursi akan langsung dilepaskan.');">
+                <form method="POST"
+                      action="{{ route('pemesanan.batal', $booking) }}"
+                      onsubmit="return confirmFormSubmission(this, 'Apakah Anda yakin ingin membatalkan pemesanan ini? Kursi akan langsung dilepaskan.', 'Batalkan Pemesanan', 'Ya, Batalkan');">
                     @csrf
                     <button type="submit" class="w-full py-3 rounded-2xl bg-white hover:bg-red-50 text-vred border border-vred/30 font-bold text-xs transition cursor-pointer">
                         Batalkan Pemesanan

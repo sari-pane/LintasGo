@@ -44,13 +44,19 @@
                                 <td class="py-3 px-2 text-right">
                                     <div class="flex flex-wrap justify-end gap-2">
                                         <a href="{{ route('admin.rekening.edit', $account) }}" class="btn btn-ghost btn-sm">Edit</a>
+
                                         <form method="POST" action="{{ route('admin.rekening.toggle', $account) }}" class="inline">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="btn btn-ghost btn-sm">{{ $account->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                                            <button type="submit" class="btn btn-ghost btn-sm">
+                                                {{ $account->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                            </button>
                                         </form>
-                                        <form method="POST" action="{{ route('admin.rekening.destroy', $account) }}" class="inline"
-                                              onsubmit="return confirm('Hapus data pembayaran ini?');">
+
+                                        <form method="POST"
+                                              action="{{ route('admin.rekening.destroy', $account) }}"
+                                              class="inline"
+                                              onsubmit="return confirmFormSubmission(this, 'Hapus data pembayaran ini?', 'Hapus Data Pembayaran', 'Ya, Hapus');">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger-soft btn-sm">Hapus</button>
@@ -59,7 +65,11 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="7" class="py-6 text-center text-ink/60">Belum ada rekening atau QRIS. Penumpang belum bisa membayar sebelum Anda menambahkannya.</td></tr>
+                            <tr>
+                                <td colspan="7" class="py-6 text-center text-ink/60">
+                                    Belum ada rekening atau QRIS. Penumpang belum bisa membayar sebelum Anda menambahkannya.
+                                </td>
+                            </tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -85,7 +95,9 @@
                     </p>
                 </div>
             @else
-                <p class="text-xs text-ink/65">Belum ada QRIS aktif. Tambahkan data berjenis QRIS agar penumpang dapat membayar lewat QR.</p>
+                <p class="text-xs text-ink/65">
+                    Belum ada QRIS aktif. Tambahkan data berjenis QRIS agar penumpang dapat membayar lewat QR.
+                </p>
             @endif
         </div>
     </div>

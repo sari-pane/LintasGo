@@ -40,15 +40,23 @@
                             <td class="py-3 px-2 text-right space-x-1.5">
                                 <a href="{{ route('admin.armada.show', $vehicle) }}" class="px-3 py-1.5 rounded-xl bg-maroon text-cream font-bold">Kursi ({{ $vehicle->seats_count }})</a>
                                 <a href="{{ route('admin.armada.edit', $vehicle) }}" class="px-3 py-1.5 rounded-xl bg-cream hover:bg-mist text-ink font-bold">Edit</a>
-                                <form method="POST" action="{{ route('admin.armada.destroy', $vehicle) }}" class="inline" onsubmit="return confirm('Hapus armada ini beserta kursinya?');">
+
+                                <form method="POST"
+                                      action="{{ route('admin.armada.destroy', $vehicle) }}"
+                                      class="inline"
+                                      onsubmit="return confirmFormSubmission(this, 'Hapus armada ini beserta kursinya?', 'Hapus Armada', 'Ya, Hapus');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-vred hover:text-cream text-vred font-bold cursor-pointer">Hapus</button>
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-vred hover:text-cream text-vred font-bold cursor-pointer">
+                                        Hapus
+                                    </button>
                                 </form>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="py-6 text-center text-ink/60">Belum ada armada terdaftar.</td></tr>
+                        <tr>
+                            <td colspan="5" class="py-6 text-center text-ink/60">Belum ada armada terdaftar.</td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>

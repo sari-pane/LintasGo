@@ -38,15 +38,25 @@
                             </td>
                             <td class="py-3 px-2 text-right space-x-2">
                                 <a href="{{ route('admin.sopir.edit', $driver) }}" class="px-3 py-1.5 rounded-xl bg-cream hover:bg-mist text-ink font-bold">Edit</a>
-                                <form method="POST" action="{{ route('admin.sopir.destroy', $driver) }}" class="inline" onsubmit="return confirm('Hapus sopir ini?');">
+
+                                <form method="POST"
+                                      action="{{ route('admin.sopir.destroy', $driver) }}"
+                                      class="inline"
+                                      onsubmit="return confirmFormSubmission(this, 'Hapus sopir ini?', 'Hapus Sopir', 'Ya, Hapus');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-vred hover:text-cream text-vred font-bold cursor-pointer">Hapus</button>
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-vred hover:text-cream text-vred font-bold cursor-pointer">
+                                        Hapus
+                                    </button>
                                 </form>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="py-6 text-center text-ink/60">Belum ada data sopir.</td></tr>
+                        <tr>
+                            <td colspan="6" class="py-6 text-center text-ink/60">
+                                Belum ada data sopir.
+                            </td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>

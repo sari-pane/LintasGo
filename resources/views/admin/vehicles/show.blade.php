@@ -18,7 +18,10 @@
                             <span class="font-display text-lg text-maroon block">{{ $seat->seat_number }}</span>
                             <span class="text-[10px] text-ink/60">{{ $seat->seat_position }}</span>
                         </div>
-                        <form method="POST" action="{{ route('admin.armada.kursi.destroy', [$vehicle, $seat]) }}" onsubmit="return confirm('Hapus kursi {{ $seat->seat_number }}?');">
+
+                        <form method="POST"
+                              action="{{ route('admin.armada.kursi.destroy', [$vehicle, $seat]) }}"
+                              onsubmit="return confirmFormSubmission(this, 'Hapus kursi {{ $seat->seat_number }}?', 'Hapus Kursi', 'Ya, Hapus');">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="w-7 h-7 rounded-xl bg-red-50 text-vred hover:bg-vred hover:text-cream font-bold cursor-pointer">✕</button>

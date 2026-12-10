@@ -41,15 +41,23 @@
                             </td>
                             <td class="py-3 px-2 text-right space-x-2">
                                 <a href="{{ route('admin.rute.edit', $route) }}" class="px-3 py-1.5 rounded-xl bg-cream hover:bg-mist text-ink font-bold">Edit</a>
-                                <form method="POST" action="{{ route('admin.rute.destroy', $route) }}" class="inline" onsubmit="return confirm('Hapus rute ini?');">
+
+                                <form method="POST"
+                                      action="{{ route('admin.rute.destroy', $route) }}"
+                                      class="inline"
+                                      onsubmit="return confirmFormSubmission(this, 'Hapus rute ini?', 'Hapus Rute', 'Ya, Hapus');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-vred hover:text-cream text-vred font-bold cursor-pointer">Hapus</button>
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-vred hover:text-cream text-vred font-bold cursor-pointer">
+                                        Hapus
+                                    </button>
                                 </form>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="py-6 text-center text-ink/60">Belum ada rute travel.</td></tr>
+                        <tr>
+                            <td colspan="6" class="py-6 text-center text-ink/60">Belum ada rute travel.</td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>

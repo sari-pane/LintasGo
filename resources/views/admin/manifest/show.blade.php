@@ -17,7 +17,6 @@
             </button>
         </div>
     </div>
-\
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
         <div class="soft-card rounded-2xl p-4 border border-white">
             <span class="text-[10px] text-ink/65 font-bold uppercase tracking-wider block">Kapasitas Armada</span>
@@ -36,7 +35,7 @@
             <div class="font-display text-2xl text-vred mt-0.5">{{ $totalNotCheckedIn }} Orang</div>
         </div>
     </div>
-\
+
     <div class="soft-card rounded-3xl p-6 sm:p-8 border border-white space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-5 border-b border-gold/35 gap-3">
             <div>
@@ -125,7 +124,6 @@
                 </tbody>
             </table>
         </div>
-\
         <div class="pt-6 border-t border-gold/30 grid grid-cols-2 sm:grid-cols-3 gap-6 text-xs text-center text-ink">
             <div class="space-y-12">
                 <p class="font-bold text-maroon">Petugas Loket / Pos Check-in</p>

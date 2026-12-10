@@ -104,8 +104,9 @@
                                     </a>
                                     @if ($payment->status === 'pending_verification')
                                         @if (! $amountMismatch)
-                                            <form action="{{ route('admin.payments.verify', $payment) }}" method="POST"
-                                                  onsubmit="return confirm('Setujui pembayaran ini? E-Ticket resmi akan langsung diterbitkan.');">
+                                            <form action="{{ route('admin.payments.verify', $payment) }}"
+                                                  method="POST"
+                                                  onsubmit="return confirmFormSubmission(this, 'Setujui pembayaran ini? E-Ticket resmi akan langsung diterbitkan.', 'Setujui Pembayaran', 'Ya, Setujui');">
                                                 @csrf
                                                 <input type="hidden" name="action" value="approve">
                                                 <button type="submit" class="px-3 py-1.5 rounded-xl bg-maroon hover:bg-vred text-cream font-bold cursor-pointer">
@@ -123,7 +124,11 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="py-8 text-center text-ink/60">Tidak ada data pembayaran pada filter ini.</td></tr>
+                        <tr>
+                            <td colspan="7" class="py-8 text-center text-ink/60">
+                                Tidak ada data pembayaran pada filter ini.
+                            </td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>

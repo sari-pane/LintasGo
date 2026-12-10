@@ -52,15 +52,23 @@
                                 <a href="{{ route('admin.manifest.show', $schedule) }}" class="px-3 py-1.5 rounded-xl bg-maroon text-cream font-bold">Manifest</a>
                                 <a href="{{ route('admin.schedules.show', $schedule) }}" class="px-3 py-1.5 rounded-xl bg-white border border-gold/30 text-ink font-bold">Detail</a>
                                 <a href="{{ route('admin.schedules.edit', $schedule) }}" class="px-3 py-1.5 rounded-xl bg-cream text-ink font-bold">Edit</a>
-                                <form method="POST" action="{{ route('admin.schedules.destroy', $schedule) }}" class="inline" onsubmit="return confirm('Hapus jadwal ini?');">
+
+                                <form method="POST"
+                                      action="{{ route('admin.schedules.destroy', $schedule) }}"
+                                      class="inline"
+                                      onsubmit="return confirmFormSubmission(this, 'Hapus jadwal ini?', 'Hapus Jadwal', 'Ya, Hapus');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 text-vred font-bold cursor-pointer">Hapus</button>
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 text-vred font-bold cursor-pointer">
+                                        Hapus
+                                    </button>
                                 </form>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="py-6 text-center text-ink/60">Tidak ada jadwal ditemukan.</td></tr>
+                        <tr>
+                            <td colspan="5" class="py-6 text-center text-ink/60">Tidak ada jadwal ditemukan.</td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>
