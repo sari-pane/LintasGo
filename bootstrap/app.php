@@ -12,7 +12,21 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin*') ? route('admin.login') : route('login'));
+
+        // Percayai proxy Railway agar Laravel mengenali koneksi HTTPS.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR |
+                Request::HEADER_X_FORWARDED_HOST |
+                Request::HEADER_X_FORWARDED_PORT |
+                Request::HEADER_X_FORWARDED_PROTO
+        );
+
+        $middleware->redirectGuestsTo(
+            fn (Request $request) => $request->is('admin*')
+                ? route('admin.login')
+                : route('login')
+        );
 
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
