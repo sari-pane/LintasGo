@@ -4,7 +4,7 @@
 
 @section('admin-content')
     <div class="soft-card rounded-[2.2rem] p-6 border-2 border-white/85 max-w-xl">
-        <form method="POST" action="{{ route('admin.sopir.update', $driver) }}" class="space-y-4 text-xs">
+        <form method="POST" action="{{ route('admin.sopir.update', ['sopir' => $driver->id]) }}" class="space-y-4 text-xs">
             @csrf
             @method('PUT')
             <div>

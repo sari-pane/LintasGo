@@ -183,7 +183,7 @@ class LintasGoCompleteFlowTest extends TestCase
         ]);
 
         $booking = Booking::firstOrFail();
-        $bookResp->assertRedirect(route('passenger.bookings.show', $booking));
+        $bookResp->assertRedirect(route('pemesanan.show', $booking));
 
         // 3. Ownership check on Indonesian routes for Passenger B
         $this->actingAs($this->passengerB)->get("/pemesanan/{$booking->id}")->assertStatus(403);
@@ -199,7 +199,7 @@ class LintasGoCompleteFlowTest extends TestCase
             'payment_method' => 'qris_manual',
             'amount' => 300000,
             'proof_file' => $proof,
-        ])->assertRedirect(route('passenger.bookings.show', $booking));
+        ])->assertRedirect(route('pemesanan.show', $booking));
 
         $payment = Payment::firstOrFail();
 

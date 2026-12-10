@@ -20,9 +20,16 @@ class PaymentService
         protected TicketService $ticketService
     ) {}
 
+    /**
+     * Menentukan disk utama untuk penyimpanan bukti pembayaran.
+     */
     public function resolveProofDiskName(): string
     {
-        $fallbackDisk = (string) config('filesystems.payment_proof_fallback_disk', 'local');
+        $fallbackDisk = (string) config(
+            'filesystems.payment_proof_fallback_disk',
+            'local'
+        );
+
         $configured = config('filesystems.payment_proof_disk');
 
         if ($configured === $fallbackDisk) {
@@ -38,6 +45,7 @@ class PaymentService
         }
 
         $diskConfig = config("filesystems.disks.{$candidate}");
+
         if (! is_array($diskConfig)) {
             return $fallbackDisk;
         }
@@ -49,7 +57,10 @@ class PaymentService
         }
 
         if ($driver === 's3') {
-            $hasS3Driver = class_exists('League\\Flysystem\\AwsS3V3\\AwsS3V3Adapter');
+            $hasS3Driver = class_exists(
+                'League\\Flysystem\\AwsS3V3\\AwsS3V3Adapter'
+            );
+
             $hasCredentials = ! empty($diskConfig['key'])
                 && ! empty($diskConfig['secret'])
                 && ! empty($diskConfig['region'])
@@ -60,10 +71,12 @@ class PaymentService
             }
 
             try {
-                /** @var \Illuminate\Filesystem\FilesystemAdapter $filesystem */
                 $filesystem = Storage::disk($candidate);
 
-                if ($filesystem->getAdapter() instanceof \League\Flysystem\Local\LocalFilesystemAdapter) {
+                if (
+                    $filesystem->getAdapter()
+                    instanceof \League\Flysystem\Local\LocalFilesystemAdapter
+                ) {
                     return $candidate;
                 }
             } catch (Throwable) {
@@ -73,16 +86,25 @@ class PaymentService
             return $fallbackDisk;
         }
 
-        return is_string($configured) && trim($configured) !== '' ? $candidate : $fallbackDisk;
+        return is_string($configured) && trim($configured) !== ''
+            ? $candidate
+            : $fallbackDisk;
     }
 
+    /**
+     * Menentukan disk tempat bukti pembayaran tersimpan.
+     */
     public function resolveExistingProofDisk(?string $proofPath): ?string
     {
         if (! is_string($proofPath) || trim($proofPath) === '') {
             return null;
         }
 
-        $fallbackDisk = (string) config('filesystems.payment_proof_fallback_disk', 'local');
+        $fallbackDisk = (string) config(
+            'filesystems.payment_proof_fallback_disk',
+            'local'
+        );
+
         $primaryDisk = $this->resolveProofDiskName();
 
         $candidates = array_values(array_unique(array_filter([
@@ -96,16 +118,22 @@ class PaymentService
                     return $disk;
                 }
             } catch (Throwable $e) {
-                Log::warning('Gagal memeriksa berkas bukti pembayaran pada disk storage.', [
-                    'disk' => $disk,
-                    'exception' => $e->getMessage(),
-                ]);
+                Log::warning(
+                    'Gagal memeriksa berkas bukti pembayaran pada disk storage.',
+                    [
+                        'disk' => $disk,
+                        'exception' => $e->getMessage(),
+                    ]
+                );
             }
         }
 
         return null;
     }
 
+    /**
+     * Menampilkan bukti pembayaran dari penyimpanan privat.
+     */
     public function streamProofResponse(?string $proofPath): StreamedResponse
     {
         $disk = $this->resolveExistingProofDisk($proofPath);
@@ -113,7 +141,7 @@ class PaymentService
         if (! $disk || ! $proofPath) {
             abort(404, 'Berkas bukti pembayaran tidak ditemukan.');
         }
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $filesystem */
+
         $filesystem = Storage::disk($disk);
 
         return $filesystem->response($proofPath, null, [
@@ -122,43 +150,69 @@ class PaymentService
         ]);
     }
 
+    /**
+     * Menyimpan bukti pembayaran dan mengirim pembayaran
+     * ke antrean verifikasi Admin.
+     */
     public function submitPaymentProof(
         Booking $booking,
         string $paymentMethod,
         UploadedFile $proofFile,
         float $amount
     ): Payment {
-        $extension = strtolower($proofFile->getClientOriginalExtension());
-        $safeFilename = Str::random(40) . ($extension ? '.' . $extension : '');
+        $extension = strtolower(
+            $proofFile->getClientOriginalExtension()
+        );
+
+        $safeFilename = Str::random(40)
+            . ($extension ? '.' . $extension : '');
+
         $directory = 'payments/' . $booking->booking_code;
 
-        $fallbackDisk = (string) config('filesystems.payment_proof_fallback_disk', 'local');
+        $fallbackDisk = (string) config(
+            'filesystems.payment_proof_fallback_disk',
+            'local'
+        );
+
         $targetDisk = $this->resolveProofDiskName();
         $storedDisk = $targetDisk;
         $storedPath = false;
 
         if ($targetDisk !== $fallbackDisk) {
             try {
-                $storedPath = $proofFile->storeAs($directory, $safeFilename, [
-                    'disk' => $targetDisk,
-                    'visibility' => 'private',
-                ]);
+                $storedPath = $proofFile->storeAs(
+                    $directory,
+                    $safeFilename,
+                    [
+                        'disk' => $targetDisk,
+                        'visibility' => 'private',
+                    ]
+                );
             } catch (Throwable $e) {
-                Log::warning('Gagal mengunggah bukti pembayaran ke object storage, beralih ke storage lokal.', [
-                    'booking_code' => $booking->booking_code,
-                    'disk' => $targetDisk,
-                    'exception' => $e->getMessage(),
-                ]);
+                Log::warning(
+                    'Gagal mengunggah bukti pembayaran ke object storage, beralih ke storage lokal.',
+                    [
+                        'booking_code' => $booking->booking_code,
+                        'disk' => $targetDisk,
+                        'exception' => $e->getMessage(),
+                    ]
+                );
+
                 $storedPath = false;
             }
         }
 
         if (! is_string($storedPath) || $storedPath === '') {
             $storedDisk = $fallbackDisk;
-            $storedPath = $proofFile->storeAs($directory, $safeFilename, [
-                'disk' => $fallbackDisk,
-                'visibility' => 'private',
-            ]);
+
+            $storedPath = $proofFile->storeAs(
+                $directory,
+                $safeFilename,
+                [
+                    'disk' => $fallbackDisk,
+                    'visibility' => 'private',
+                ]
+            );
         }
 
         if (! is_string($storedPath) || $storedPath === '') {
@@ -168,8 +222,15 @@ class PaymentService
         }
 
         try {
-            return DB::transaction(function () use ($booking, $paymentMethod, $amount, $storedPath) {
-                $lockedBooking = Booking::where('id', $booking->id)->lockForUpdate()->firstOrFail();
+            return DB::transaction(function () use (
+                $booking,
+                $paymentMethod,
+                $amount,
+                $storedPath
+            ) {
+                $lockedBooking = Booking::where('id', $booking->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
                 if ($lockedBooking->status !== 'pending') {
                     throw ValidationException::withMessages([
@@ -177,7 +238,10 @@ class PaymentService
                     ]);
                 }
 
-                if ($lockedBooking->payment_deadline && now()->isAfter($lockedBooking->payment_deadline)) {
+                if (
+                    $lockedBooking->payment_deadline
+                    && now()->isAfter($lockedBooking->payment_deadline)
+                ) {
                     throw ValidationException::withMessages([
                         'payment' => 'Batas waktu pembayaran telah berakhir. Pemesanan ini tidak dapat diproses lagi.',
                     ]);
@@ -194,14 +258,18 @@ class PaymentService
                     ]);
                 }
 
-                $lastAttempt = $lockedBooking->payments()->max('attempt_number') ?? 0;
+                $lastAttempt = $lockedBooking->payments()
+                    ->max('attempt_number') ?? 0;
+
                 $attemptNumber = $lastAttempt + 1;
 
                 $payment = new Payment();
                 $payment->booking_id = $lockedBooking->id;
                 $payment->attempt_number = $attemptNumber;
                 $payment->payment_method = $paymentMethod;
-                $payment->amount = $amount > 0 ? $amount : (float) $lockedBooking->total_amount;
+                $payment->amount = $amount > 0
+                    ? $amount
+                    : (float) $lockedBooking->total_amount;
                 $payment->proof_path = $storedPath;
                 $payment->status = 'pending_verification';
                 $payment->save();
@@ -214,22 +282,30 @@ class PaymentService
             try {
                 Storage::disk($storedDisk)->delete($storedPath);
             } catch (Throwable) {
+                // Abaikan kegagalan penghapusan berkas sementara.
             }
 
             throw $e;
         }
     }
 
-    public function verifyPayment(Payment $payment, User $admin): void
-    {
+    /**
+     * Memverifikasi pembayaran dan menerbitkan e-tiket.
+     */
+    public function verifyPayment(
+        Payment $payment,
+        User $admin
+    ): void {
         if (! $admin->isAdmin()) {
             throw ValidationException::withMessages([
-                'payment' => 'Hanya Administrator yang memiliki wewenang memverifikasi pembayaran.',
+                'payment' => 'Hanya Administrator yang berwenang memverifikasi pembayaran.',
             ]);
         }
 
         DB::transaction(function () use ($payment, $admin) {
-            $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
+            $lockedPayment = Payment::where('id', $payment->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
             if ($lockedPayment->status !== 'pending_verification') {
                 throw ValidationException::withMessages([
@@ -237,37 +313,81 @@ class PaymentService
                 ]);
             }
 
-            $booking = Booking::where('id', $lockedPayment->booking_id)->lockForUpdate()->firstOrFail();
+            $booking = Booking::where('id', $lockedPayment->booking_id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-            if (! in_array($booking->status, ['waiting_verification', 'pending'], true)) {
+            if ($booking->status !== 'waiting_verification') {
                 throw ValidationException::withMessages([
-                    'payment' => "Pemesanan dengan status [{$booking->status}] tidak dapat dikonfirmasi.",
+                    'payment' => "Pemesanan dengan status [{$booking->status}] tidak dapat dikonfirmasi melalui verifikasi pembayaran.",
                 ]);
             }
 
-            if (abs((float) $lockedPayment->amount - (float) $booking->total_amount) > 0.01) {
+            $paymentAmount = number_format(
+                (float) $lockedPayment->amount,
+                2,
+                '.',
+                ''
+            );
+
+            $bookingAmount = number_format(
+                (float) $booking->total_amount,
+                2,
+                '.',
+                ''
+            );
+
+            if ($paymentAmount !== $bookingAmount) {
                 throw ValidationException::withMessages([
-                    'payment' => 'Nominal pembayaran (Rp ' . number_format((float) $lockedPayment->amount, 0, ',', '.') . ') tidak sesuai dengan total tagihan pemesanan (Rp ' . number_format((float) $booking->total_amount, 0, ',', '.') . ').',
+                    'payment' => 'Nominal pembayaran tidak sesuai dengan total tagihan pemesanan.',
                 ]);
             }
 
+            $booking->load('bookingSeats');
+
+            if ($booking->bookingSeats->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'booking' => 'Pemesanan tidak memiliki data kursi. E-tiket tidak dapat diterbitkan.',
+                ]);
+            }
+
+            // Catat pembayaran telah diverifikasi.
             $lockedPayment->verify($admin->id);
+
+            // Konfirmasi booking sebelum menerbitkan tiket.
             $booking->markAsConfirmed();
 
+            // Terbitkan tiket untuk seluruh kursi dalam booking.
+            // Jika penerbitan gagal, transaksi akan dibatalkan.
             $this->ticketService->issueTicketsForBooking($booking);
         });
     }
 
-    public function rejectPayment(Payment $payment, User $admin, string $reason): void
-    {
+    /**
+     * Menolak pembayaran yang tidak valid.
+     *
+     * Booking yang sudah dibatalkan atau kedaluwarsa
+     * tetap mempertahankan statusnya.
+     */
+    public function rejectPayment(
+        Payment $payment,
+        User $admin,
+        string $reason
+    ): void {
         if (! $admin->isAdmin()) {
             throw ValidationException::withMessages([
                 'payment' => 'Hanya Administrator yang berwenang menolak pembayaran.',
             ]);
         }
 
-        DB::transaction(function () use ($payment, $admin, $reason) {
-            $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
+        DB::transaction(function () use (
+            $payment,
+            $admin,
+            $reason
+        ) {
+            $lockedPayment = Payment::where('id', $payment->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
             if ($lockedPayment->status !== 'pending_verification') {
                 throw ValidationException::withMessages([
@@ -275,20 +395,48 @@ class PaymentService
                 ]);
             }
 
+            $booking = Booking::where('id', $lockedPayment->booking_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! in_array(
+                $booking->status,
+                ['waiting_verification', 'cancelled', 'expired'],
+                true
+            )) {
+                throw ValidationException::withMessages([
+                    'payment' => "Pemesanan dengan status [{$booking->status}] tidak dapat diproses penolakan.",
+                ]);
+            }
+
+            // Catat pembayaran ditolak oleh Admin.
             $lockedPayment->reject($admin->id, $reason);
 
-            $booking = Booking::where('id', $lockedPayment->booking_id)->lockForUpdate()->firstOrFail();
+            // Booking yang sudah dibatalkan atau kedaluwarsa
+            // tidak boleh diubah kembali menjadi pending.
+            if ($booking->status !== 'waiting_verification') {
+                return;
+            }
 
-            if ($booking->payment_deadline && now()->isAfter($booking->payment_deadline)) {
+            if (
+                $booking->payment_deadline
+                && now()->isAfter($booking->payment_deadline)
+            ) {
                 $booking->markAsExpired();
+
+                $booking->loadMissing('bookingSeats');
 
                 foreach ($booking->bookingSeats as $seat) {
                     $seat->releaseSeatKey();
                 }
-            } else {
-                $booking->status = 'pending';
-                $booking->save();
+
+                return;
             }
+
+            // Jika pembayaran ditolak sebelum tenggat,
+            // penumpang dapat mengunggah bukti pembayaran ulang.
+            $booking->status = 'pending';
+            $booking->save();
         });
     }
 }

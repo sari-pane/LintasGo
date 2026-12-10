@@ -39,6 +39,7 @@ class Payment extends Model
         $this->status = 'verified';
         $this->verified_by = $adminId;
         $this->verified_at = now();
+        $this->rejection_reason = null;
         $this->save();
     }
 

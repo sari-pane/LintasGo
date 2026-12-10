@@ -35,30 +35,32 @@ class DriverController extends Controller
             ->with('success', 'Data sopir baru berhasil ditambahkan.');
     }
 
-    public function edit(Driver $driver): View
+    public function edit(Driver $sopir): View
     {
+        $driver = $sopir;
+
         return view('admin.drivers.edit', compact('driver'));
     }
 
-    public function update(Request $request, Driver $driver): RedirectResponse
+    public function update(Request $request, Driver $sopir): RedirectResponse
     {
-        $validated = $this->validateDriver($request, $driver->id);
+        $validated = $this->validateDriver($request, $sopir->id);
 
-        $driver->update($validated);
+        $sopir->update($validated);
 
         return redirect()->route('admin.sopir.index')
             ->with('success', 'Data sopir berhasil diperbarui.');
     }
 
-    public function destroy(Driver $driver): RedirectResponse
+    public function destroy(Driver $sopir): RedirectResponse
     {
-        if ($driver->schedules()->exists()) {
+        if ($sopir->schedules()->exists()) {
             return back()->withErrors([
                 'driver' => 'Sopir tidak dapat dihapus karena masih memiliki riwayat jadwal penugasan.',
             ]);
         }
 
-        $driver->delete();
+        $sopir->delete();
 
         return redirect()->route('admin.sopir.index')
             ->with('success', 'Data sopir berhasil dihapus.');
@@ -66,7 +68,9 @@ class DriverController extends Controller
 
     private function validateDriver(Request $request, ?int $driverId = null): array
     {
-        $uniqueRule = $driverId ? "unique:drivers,license_number,{$driverId}" : 'unique:drivers,license_number';
+        $uniqueRule = $driverId
+            ? "unique:drivers,license_number,{$driverId}"
+            : 'unique:drivers,license_number';
 
         return $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:150'],

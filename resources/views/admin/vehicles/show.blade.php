@@ -28,7 +28,7 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('admin.armada.kursi.store', $vehicle) }}" class="lg:col-span-4 soft-card rounded-[2.2rem] p-6 border-2 border-white/85 space-y-4 text-xs">
+        <form method="POST" action="{{ route('admin.armada.kursi.store', ['vehicle' => $vehicle->id]) }}" class="lg:col-span-4 soft-card rounded-[2.2rem] p-6 border-2 border-white/85 space-y-4 text-xs">
             @csrf
             <h3 class="font-display text-xl text-ink">Tambah Kursi Baru</h3>
             <div>

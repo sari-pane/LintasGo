@@ -16,7 +16,6 @@ use App\Services\BookingService;
 use App\Services\PaymentService;
 use App\Services\ScheduleService;
 use App\Services\TicketService;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -33,6 +32,7 @@ class ServicesBusinessLogicTest extends TestCase
     protected Vehicle $vehicle;
     protected Driver $driver;
     protected Schedule $schedule;
+
     /** @var array<int, Seat> */
     protected array $seats = [];
 
@@ -64,6 +64,7 @@ class ServicesBusinessLogicTest extends TestCase
             'password' => bcrypt('admin123'),
             'phone' => '081987654321',
         ]);
+
         $this->admin->forceFill(['role' => 'admin'])->save();
 
         $this->route = Route::create([
@@ -112,7 +113,13 @@ class ServicesBusinessLogicTest extends TestCase
         $passengers1 = [
             ['seat_id' => $this->seats[1]->id, 'name' => 'Penumpang 1', 'phone' => '0812001'],
         ];
-        $booking1 = $this->bookingService->createBooking($this->passenger, $this->schedule, $passengers1);
+
+        $booking1 = $this->bookingService->createBooking(
+            $this->passenger,
+            $this->schedule,
+            $passengers1
+        );
+
         $this->assertEquals(1, $booking1->total_passengers);
         $this->assertEquals(75000.00, (float) $booking1->total_amount);
         $this->assertEquals('pending', $booking1->status);
@@ -122,7 +129,13 @@ class ServicesBusinessLogicTest extends TestCase
             ['seat_id' => $this->seats[2]->id, 'name' => 'Penumpang 2', 'phone' => '0812002'],
             ['seat_id' => $this->seats[3]->id, 'name' => 'Penumpang 3', 'phone' => '0812003'],
         ];
-        $booking2 = $this->bookingService->createBooking($this->passenger, $this->schedule, $passengers2);
+
+        $booking2 = $this->bookingService->createBooking(
+            $this->passenger,
+            $this->schedule,
+            $passengers2
+        );
+
         $this->assertEquals(2, $booking2->total_passengers);
         $this->assertEquals(150000.00, (float) $booking2->total_amount);
 
@@ -131,7 +144,13 @@ class ServicesBusinessLogicTest extends TestCase
             ['seat_id' => $this->seats[5]->id, 'name' => 'Penumpang 5', 'phone' => '0812005'],
             ['seat_id' => $this->seats[6]->id, 'name' => 'Penumpang 6', 'phone' => '0812006'],
         ];
-        $booking3 = $this->bookingService->createBooking($this->passenger, $this->schedule, $passengers3);
+
+        $booking3 = $this->bookingService->createBooking(
+            $this->passenger,
+            $this->schedule,
+            $passengers3
+        );
+
         $this->assertEquals(3, $booking3->total_passengers);
         $this->assertEquals(225000.00, (float) $booking3->total_amount);
     }
@@ -147,7 +166,11 @@ class ServicesBusinessLogicTest extends TestCase
             ['seat_id' => $this->seats[4]->id, 'name' => 'P4'],
         ];
 
-        $this->bookingService->createBooking($this->passenger, $this->schedule, $passengers);
+        $this->bookingService->createBooking(
+            $this->passenger,
+            $this->schedule,
+            $passengers
+        );
     }
 
     public function test_booking_prevents_double_booking_same_seat_on_same_schedule(): void
@@ -157,6 +180,7 @@ class ServicesBusinessLogicTest extends TestCase
         ]);
 
         $this->expectException(ValidationException::class);
+
         $this->bookingService->createBooking($this->passenger, $this->schedule, [
             ['seat_id' => $this->seats[1]->id, 'name' => 'Another Person'],
         ]);
@@ -167,6 +191,7 @@ class ServicesBusinessLogicTest extends TestCase
         $booking1 = $this->bookingService->createBooking($this->passenger, $this->schedule, [
             ['seat_id' => $this->seats[1]->id, 'name' => 'P1'],
         ]);
+
         $this->assertNotNull($booking1);
 
         $schedule2 = Schedule::create([
@@ -182,6 +207,7 @@ class ServicesBusinessLogicTest extends TestCase
         $booking2 = $this->bookingService->createBooking($this->passenger, $schedule2, [
             ['seat_id' => $this->seats[1]->id, 'name' => 'P1 on S2'],
         ]);
+
         $this->assertNotNull($booking2);
     }
 
@@ -191,15 +217,24 @@ class ServicesBusinessLogicTest extends TestCase
             ['seat_id' => $this->seats[1]->id, 'name' => 'P1'],
         ]);
 
-        $this->assertEquals("{$this->schedule->id}-{$this->seats[1]->id}", $booking->bookingSeats->first()->active_seat_key);
+        $this->assertEquals(
+            "{$this->schedule->id}-{$this->seats[1]->id}",
+            $booking->bookingSeats->first()->active_seat_key
+        );
 
-        $this->bookingService->cancelBooking($booking, $this->passenger, 'Rencana berubah');
+        $this->bookingService->cancelBooking(
+            $booking,
+            $this->passenger,
+            'Rencana berubah'
+        );
+
         $this->assertEquals('cancelled', $booking->fresh()->status);
         $this->assertNull($booking->bookingSeats->first()->fresh()->active_seat_key);
 
         $newBooking = $this->bookingService->createBooking($this->passenger, $this->schedule, [
             ['seat_id' => $this->seats[1]->id, 'name' => 'New Person'],
         ]);
+
         $this->assertNotNull($newBooking);
     }
 
@@ -231,7 +266,12 @@ class ServicesBusinessLogicTest extends TestCase
 
         $file = UploadedFile::fake()->create('bukti_transfer.jpg', 200, 'image/jpeg');
 
-        $payment = $this->paymentService->submitPaymentProof($booking, 'bank_transfer_manual', $file, 150000.00);
+        $payment = $this->paymentService->submitPaymentProof(
+            $booking,
+            'bank_transfer_manual',
+            $file,
+            150000.00
+        );
 
         $this->assertEquals('pending_verification', $payment->status);
         $this->assertEquals(1, $payment->attempt_number);
@@ -242,13 +282,77 @@ class ServicesBusinessLogicTest extends TestCase
         $this->assertEquals('verified', $payment->fresh()->status);
         $this->assertEquals('confirmed', $booking->fresh()->status);
 
-        $tickets = Ticket::whereIn('booking_seat_id', $booking->bookingSeats->pluck('id'))->get();
+        $tickets = Ticket::whereIn(
+            'booking_seat_id',
+            $booking->bookingSeats->pluck('id')
+        )->get();
+
         $this->assertCount(2, $tickets);
-        foreach ($tickets as $t) {
-            $this->assertEquals('issued', $t->status);
-            $this->assertNotNull($t->ticket_code);
-            $this->assertNotNull($t->qr_code_identifier);
+
+        foreach ($tickets as $ticket) {
+            $this->assertEquals('issued', $ticket->status);
+            $this->assertNotNull($ticket->ticket_code);
+            $this->assertNotNull($ticket->qr_code_identifier);
         }
+    }
+
+    public function test_cancelled_booking_cannot_have_its_pending_payment_verified(): void
+    {
+        Storage::fake('local');
+
+        // Penumpang membuat pemesanan.
+        $booking = $this->bookingService->createBooking($this->passenger, $this->schedule, [
+            ['seat_id' => $this->seats[1]->id, 'name' => 'Ali'],
+        ]);
+
+        // Penumpang mengunggah bukti pembayaran.
+        $file = UploadedFile::fake()->create('bukti_transfer.jpg', 100, 'image/jpeg');
+
+        $payment = $this->paymentService->submitPaymentProof(
+            $booking,
+            'bank_transfer_manual',
+            $file,
+            75000.00
+        );
+
+        $this->assertEquals('pending_verification', $payment->fresh()->status);
+        $this->assertEquals('waiting_verification', $booking->fresh()->status);
+
+        // Penumpang membatalkan pemesanan.
+        $this->bookingService->cancelBooking(
+            $booking,
+            $this->passenger,
+            'Penumpang membatalkan pemesanan.'
+        );
+
+        $this->assertEquals('cancelled', $booking->fresh()->status);
+
+        // Admin tidak boleh memverifikasi pembayaran tersebut.
+        try {
+            $this->paymentService->verifyPayment($payment, $this->admin);
+
+            $this->fail('Pembayaran dari booking yang dibatalkan tidak boleh diverifikasi.');
+        } catch (ValidationException $exception) {
+            $this->assertNotEmpty($exception->errors());
+        }
+
+        // Pastikan status tetap konsisten.
+        $this->assertEquals('cancelled', $booking->fresh()->status);
+        $this->assertEquals('pending_verification', $payment->fresh()->status);
+
+        // Tidak boleh ada tiket yang diterbitkan.
+        $this->assertSame(
+            0,
+            Ticket::whereIn(
+                'booking_seat_id',
+                $booking->bookingSeats()->pluck('id')
+            )->count()
+        );
+
+        // Kursi harus sudah dilepaskan.
+        $this->assertNull(
+            $booking->bookingSeats()->first()->fresh()->active_seat_key
+        );
     }
 
     public function test_ticket_checkin_and_prevents_double_checkin(): void
@@ -260,18 +364,36 @@ class ServicesBusinessLogicTest extends TestCase
         ]);
 
         $file = UploadedFile::fake()->create('bukti.jpg', 100);
-        $payment = $this->paymentService->submitPaymentProof($booking, 'qris_manual', $file, 75000.00);
+
+        $payment = $this->paymentService->submitPaymentProof(
+            $booking,
+            'qris_manual',
+            $file,
+            75000.00
+        );
+
         $this->paymentService->verifyPayment($payment, $this->admin);
 
-        $ticket = Ticket::where('booking_seat_id', $booking->bookingSeats->first()->id)->firstOrFail();
+        $ticket = Ticket::where(
+            'booking_seat_id',
+            $booking->bookingSeats->first()->id
+        )->firstOrFail();
 
-        $checkedTicket = $this->ticketService->processCheckIn($ticket->qr_code_identifier, $this->admin);
+        $checkedTicket = $this->ticketService->processCheckIn(
+            $ticket->qr_code_identifier,
+            $this->admin
+        );
+
         $this->assertEquals('checked_in', $checkedTicket->status);
         $this->assertNotNull($checkedTicket->checked_in_at);
         $this->assertEquals($this->admin->id, $checkedTicket->checked_in_by);
 
         $this->expectException(ValidationException::class);
-        $this->ticketService->processCheckIn($ticket->ticket_code, $this->admin);
+
+        $this->ticketService->processCheckIn(
+            $ticket->ticket_code,
+            $this->admin
+        );
     }
 
     public function test_payment_rejection_after_deadline_expires_booking_and_releases_seats(): void
@@ -283,16 +405,28 @@ class ServicesBusinessLogicTest extends TestCase
         ]);
 
         $file = UploadedFile::fake()->create('bukti_buram.jpg', 100);
-        $payment = $this->paymentService->submitPaymentProof($booking, 'bank_transfer_manual', $file, 75000.00);
+
+        $payment = $this->paymentService->submitPaymentProof(
+            $booking,
+            'bank_transfer_manual',
+            $file,
+            75000.00
+        );
 
         $booking->payment_deadline = now()->subMinutes(10);
         $booking->save();
 
-        $this->paymentService->rejectPayment($payment, $this->admin, 'Struk transfer tidak terbaca/buram');
+        $this->paymentService->rejectPayment(
+            $payment,
+            $this->admin,
+            'Struk transfer tidak terbaca/buram'
+        );
 
         $this->assertEquals('rejected', $payment->fresh()->status);
         $this->assertEquals('expired', $booking->fresh()->status);
 
-        $this->assertNull($booking->bookingSeats->first()->fresh()->active_seat_key);
+        $this->assertNull(
+            $booking->bookingSeats->first()->fresh()->active_seat_key
+        );
     }
 }

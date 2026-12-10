@@ -20,8 +20,13 @@ class ProfileController extends Controller
 
         $stats = [
             'total_bookings' => Booking::where('user_id', $user->id)->count(),
-            'confirmed_bookings' => Booking::where('user_id', $user->id)->where('status', 'confirmed')->count(),
-            'active_tickets' => Ticket::whereHas('bookingSeat.booking', fn ($q) => $q->where('user_id', $user->id))
+            'confirmed_bookings' => Booking::where('user_id', $user->id)
+                ->where('status', 'confirmed')
+                ->count(),
+            'active_tickets' => Ticket::whereHas(
+                'bookingSeat.booking',
+                fn ($q) => $q->where('user_id', $user->id)
+            )
                 ->where('status', 'issued')
                 ->count(),
         ];
@@ -33,16 +38,29 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        $hasPassword = ! empty($user->password);
+        $hasPassword = !empty($user->password);
+
         $currentPasswordRules = $hasPassword
             ? ['nullable', 'required_with:new_password', 'current_password']
             : ['nullable'];
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:255'],
-            'phone' => ['required', 'string', 'min:6', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
+            'phone' => [
+                'required',
+                'string',
+                'min:6',
+                'max:20',
+                'regex:/^[0-9+\-\s()]+$/',
+            ],
             'current_password' => $currentPasswordRules,
-            'new_password' => ['nullable', 'string', 'confirmed', Password::min(8), 'max:64'],
+            'new_password' => [
+                'nullable',
+                'string',
+                'confirmed',
+                Password::min(8),
+                'max:64',
+            ],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'name.min' => 'Nama lengkap minimal 2 karakter.',
@@ -50,10 +68,9 @@ class ProfileController extends Controller
             'phone.required' => 'Nomor telepon wajib diisi.',
             'phone.min' => 'Nomor telepon minimal 6 karakter.',
             'phone.max' => 'Nomor telepon maksimal 20 karakter.',
-            'phone.regex' => 'Format nomor telepon tidak valid. Gunakan angka, spasi, +, -, atau tanda kurung.',
+            'phone.regex' => 'Format nomor telepon tidak valid.',
             'current_password.required_with' => 'Password saat ini wajib diisi untuk mengganti password.',
             'current_password.current_password' => 'Password saat ini tidak sesuai.',
-            'new_password.string' => 'Password baru harus berupa teks yang valid.',
             'new_password.confirmed' => 'Konfirmasi password baru tidak cocok.',
             'new_password.min' => 'Password baru minimal 8 karakter.',
             'new_password.max' => 'Password baru maksimal 64 karakter.',
@@ -62,12 +79,15 @@ class ProfileController extends Controller
         $user->name = trim($validated['name']);
         $user->phone = trim($validated['phone']);
 
-        if (! empty($validated['new_password'])) {
+        if (!empty($validated['new_password'])) {
             $user->password = Hash::make($validated['new_password']);
         }
 
-        $user = Auth::user();
+        // Simpan perubahan profil ke database.
+        $user->save();
 
-        return redirect()->route('profil.show')->with('success', 'Profil akun berhasil diperbarui.');
+        return redirect()
+            ->route('profil.show')
+            ->with('success', 'Profil akun berhasil diperbarui.');
     }
 }

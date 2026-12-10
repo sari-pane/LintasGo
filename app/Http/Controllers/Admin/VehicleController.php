@@ -33,7 +33,11 @@ class VehicleController extends Controller
 
         $vehicle = DB::transaction(function () use ($validated) {
             $vehicle = Vehicle::create($validated);
-            $this->generateDefaultSeats($vehicle, (int) $validated['total_seats']);
+
+            $this->generateDefaultSeats(
+                $vehicle,
+                (int) $validated['total_seats']
+            );
 
             return $vehicle;
         });
@@ -42,39 +46,45 @@ class VehicleController extends Controller
             ->with('success', 'Armada baru berhasil ditambahkan beserta konfigurasi kursinya.');
     }
 
-    public function show(Vehicle $vehicle): View
+    public function show(Vehicle $armada): View
     {
-        $vehicle->load(['seats' => fn ($q) => $q->orderBy('id')]);
+        $armada->load([
+            'seats' => fn ($q) => $q->orderBy('id'),
+        ]);
+
+        $vehicle = $armada;
 
         return view('admin.vehicles.show', compact('vehicle'));
     }
 
-    public function edit(Vehicle $vehicle): View
+    public function edit(Vehicle $armada): View
     {
+        $vehicle = $armada;
+
         return view('admin.vehicles.edit', compact('vehicle'));
     }
 
-    public function update(Request $request, Vehicle $vehicle): RedirectResponse
+    public function update(Request $request, Vehicle $armada): RedirectResponse
     {
-        $validated = $this->validateVehicle($request, $vehicle->id);
+        $validated = $this->validateVehicle($request, $armada->id);
 
-        $vehicle->update($validated);
+        $armada->update($validated);
 
         return redirect()->route('admin.armada.index')
             ->with('success', 'Data armada berhasil diperbarui.');
     }
 
-    public function destroy(Vehicle $vehicle): RedirectResponse
+    public function destroy(Vehicle $armada): RedirectResponse
     {
-        if ($vehicle->schedules()->exists()) {
+        if ($armada->schedules()->exists()) {
             return back()->withErrors([
                 'vehicle' => 'Armada tidak dapat dihapus karena masih terhubung dengan jadwal perjalanan.',
             ]);
         }
 
-        DB::transaction(function () use ($vehicle) {
-            $vehicle->seats()->delete();
-            $vehicle->delete();
+        DB::transaction(function () use ($armada) {
+            $armada->seats()->delete();
+            $armada->delete();
         });
 
         return redirect()->route('admin.armada.index')
@@ -93,14 +103,24 @@ class VehicleController extends Controller
             'seat_position.max' => 'Posisi kursi maksimal 50 karakter.',
         ]);
 
-        if ($vehicle->seats()->where('seat_number', $validated['seat_number'])->exists()) {
-            return back()->withErrors(['seat_number' => 'Nomor kursi tersebut sudah ada pada armada ini.']);
+        if ($vehicle->seats()
+            ->where('seat_number', $validated['seat_number'])
+            ->exists()) {
+            return back()->withErrors([
+                'seat_number' => 'Nomor kursi tersebut sudah ada pada armada ini.',
+            ]);
         }
 
         $vehicle->seats()->create($validated);
-        $vehicle->update(['total_seats' => $vehicle->seats()->count()]);
 
-        return back()->with('success', "Kursi {$validated['seat_number']} berhasil ditambahkan.");
+        $vehicle->update([
+            'total_seats' => $vehicle->seats()->count(),
+        ]);
+
+        return back()->with(
+            'success',
+            "Kursi {$validated['seat_number']} berhasil ditambahkan."
+        );
     }
 
     public function destroySeat(Vehicle $vehicle, Seat $seat): RedirectResponse
@@ -110,11 +130,16 @@ class VehicleController extends Controller
         }
 
         if ($seat->bookingSeats()->exists()) {
-            return back()->withErrors(['seat' => 'Kursi tidak dapat dihapus karena memiliki riwayat pemesanan.']);
+            return back()->withErrors([
+                'seat' => 'Kursi tidak dapat dihapus karena memiliki riwayat pemesanan.',
+            ]);
         }
 
         $seat->delete();
-        $vehicle->update(['total_seats' => $vehicle->seats()->count()]);
+
+        $vehicle->update([
+            'total_seats' => $vehicle->seats()->count(),
+        ]);
 
         return back()->with('success', 'Kursi berhasil dihapus.');
     }
@@ -123,17 +148,26 @@ class VehicleController extends Controller
     {
         $codes = ['1A'];
         $row = 2;
+
         while (count($codes) < $totalSeats) {
             $codes[] = "{$row}A";
+
             if (count($codes) < $totalSeats) {
                 $codes[] = "{$row}B";
             }
+
             $row++;
         }
 
         foreach ($codes as $idx => $code) {
-            $rowNum = $idx === 0 ? 1 : intdiv($idx + 1, 2) + 1;
-            $side = str_ends_with($code, 'A') ? 'left' : 'right';
+            $rowNum = $idx === 0
+                ? 1
+                : intdiv($idx + 1, 2) + 1;
+
+            $side = str_ends_with($code, 'A')
+                ? 'left'
+                : 'right';
+
             Seat::create([
                 'vehicle_id' => $vehicle->id,
                 'seat_number' => $code,
@@ -144,7 +178,9 @@ class VehicleController extends Controller
 
     private function validateVehicle(Request $request, ?int $vehicleId = null): array
     {
-        $uniqueRule = $vehicleId ? "unique:vehicles,plate_number,{$vehicleId}" : 'unique:vehicles,plate_number';
+        $uniqueRule = $vehicleId
+            ? "unique:vehicles,plate_number,{$vehicleId}"
+            : 'unique:vehicles,plate_number';
 
         return $request->validate([
             'plate_number' => ['required', 'string', 'min:3', 'max:20', $uniqueRule],

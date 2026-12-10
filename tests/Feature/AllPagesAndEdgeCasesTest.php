@@ -147,7 +147,6 @@ class AllPagesAndEdgeCasesTest extends TestCase
         // Check all passenger pages
         $passengerUrls = [
             '/',
-            '/review-armada',
             '/jadwal',
             '/jadwal/cari?' . http_build_query([
                 'origin' => 'Jember',

@@ -18,8 +18,13 @@ class PaymentVerificationController extends Controller
     public function index(Request $request)
     {
         $validated = $request->validate([
-            'status' => ['nullable', 'in:pending_verification,verified,rejected,pending'],
+            'status' => [
+                'nullable',
+                'in:pending_verification,verified,rejected,pending',
+            ],
         ]);
+
+        $status = $validated['status'] ?? null;
 
         $query = Payment::with([
             'booking.user',
@@ -29,28 +34,61 @@ class PaymentVerificationController extends Controller
             'verifiedBy',
         ]);
 
-        $status = $validated['status'] ?? null;
+        // Pembayaran yang menunggu verifikasi hanya ditampilkan
+        // jika pemesanannya masih menunggu verifikasi.
+        $query->where(function ($paymentQuery) {
+            $paymentQuery
+                ->where('status', '!=', 'pending_verification')
+                ->orWhereHas('booking', function ($bookingQuery) {
+                    $bookingQuery->where(
+                        'status',
+                        'waiting_verification'
+                    );
+                });
+        });
+
         if (! empty($status)) {
             $query->where('status', $status);
         }
 
-        $query->orderByRaw("CASE WHEN status = 'pending_verification' THEN 0 ELSE 1 END")
-            ->orderByDesc('created_at');
+        $query->orderByRaw(
+            "CASE WHEN status = 'pending_verification' THEN 0 ELSE 1 END"
+        )->orderByDesc('created_at');
 
         $payments = $query->paginate(15)->withQueryString();
 
         if ($request->wantsJson()) {
-            return response()->json(['success' => true, 'data' => $payments]);
+            return response()->json([
+                'success' => true,
+                'data' => $payments,
+            ]);
         }
 
         $counts = [
             'all' => Payment::count(),
-            'pending_verification' => Payment::where('status', 'pending_verification')->count(),
-            'verified' => Payment::where('status', 'verified')->count(),
-            'rejected' => Payment::where('status', 'rejected')->count(),
+
+            'pending_verification' => Payment::where(
+                'status',
+                'pending_verification'
+            )->whereHas('booking', function ($query) {
+                $query->where('status', 'waiting_verification');
+            })->count(),
+
+            'verified' => Payment::where(
+                'status',
+                'verified'
+            )->count(),
+
+            'rejected' => Payment::where(
+                'status',
+                'rejected'
+            )->count(),
         ];
 
-        return view('admin.payments.index', compact('payments', 'status', 'counts'));
+        return view(
+            'admin.payments.index',
+            compact('payments', 'status', 'counts')
+        );
     }
 
     public function show(Payment $payment, Request $request)
@@ -64,7 +102,10 @@ class PaymentVerificationController extends Controller
         ]);
 
         if ($request->wantsJson()) {
-            return response()->json(['success' => true, 'data' => $payment]);
+            return response()->json([
+                'success' => true,
+                'data' => $payment,
+            ]);
         }
 
         return view('admin.payments.show', compact('payment'));
@@ -72,7 +113,9 @@ class PaymentVerificationController extends Controller
 
     public function showProof(Payment $payment)
     {
-        return $this->paymentService->streamProofResponse($payment->proof_path);
+        return $this->paymentService->streamProofResponse(
+            $payment->proof_path
+        );
     }
 
     public function streamProof(Payment $payment)
@@ -80,45 +123,107 @@ class PaymentVerificationController extends Controller
         return $this->showProof($payment);
     }
 
-    public function update(VerifyPaymentRequest $request, Payment $payment)
-    {
+    public function update(
+        VerifyPaymentRequest $request,
+        Payment $payment
+    ) {
+        $payment->loadMissing('booking');
+
         if ($payment->status !== 'pending_verification') {
+            $message = 'Pembayaran ini sudah pernah diproses sebelumnya dan statusnya tidak dapat diubah lagi.';
+
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Pembayaran ini sudah pernah diproses sebelumnya dan statusnya tidak dapat diubah lagi.',
+                    'message' => $message,
                 ], 422);
             }
 
-            return redirect()->route('admin.payments.index')
-                ->with('error', 'Pembayaran ini sudah pernah diproses sebelumnya dan statusnya tidak dapat diubah lagi.');
+            return redirect()
+                ->route('admin.payments.index')
+                ->with('error', $message);
+        }
+
+        // Jangan izinkan pemrosesan pembayaran jika booking
+        // sudah dibatalkan, kedaluwarsa, atau tidak lagi menunggu verifikasi.
+        if ($payment->booking?->status !== 'waiting_verification') {
+            $message = 'Pembayaran tidak dapat diproses karena status pemesanan sudah tidak menunggu verifikasi.';
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                ], 422);
+            }
+
+            return redirect()
+                ->route('admin.payments.index')
+                ->with('error', $message);
         }
 
         $admin = Auth::user();
+        $action = $request->validated('action');
 
-        if ($request->validated('action') === 'approve') {
-            $this->paymentService->verifyPayment($payment, $admin);
-        } elseif ($request->validated('action') === 'reject') {
-            $this->paymentService->rejectPayment($payment, $admin, (string) $request->validated('rejection_reason'));
+        if ($action === 'approve') {
+            $this->paymentService->verifyPayment(
+                $payment,
+                $admin
+            );
+
+            $successMessage = 'Pembayaran berhasil disetujui, status pemesanan terkonfirmasi, dan E-Ticket berhasil diterbitkan.';
+
+        } elseif ($action === 'reject') {
+            $this->paymentService->rejectPayment(
+                $payment,
+                $admin,
+                (string) $request->validated('rejection_reason')
+            );
+
+            $processedPayment = $payment->fresh(['booking']);
+            $bookingStatus = $processedPayment?->booking?->status;
+
+            $successMessage = match ($bookingStatus) {
+                'pending' => 'Pembayaran ditolak. Pemesanan dikembalikan ke status menunggu pembayaran.',
+                'expired' => 'Pembayaran ditolak. Pemesanan telah kedaluwarsa.',
+                'cancelled' => 'Pembayaran ditolak. Status pemesanan tetap dibatalkan.',
+                default => 'Pembayaran berhasil ditolak.',
+            };
+
+        } else {
+            $message = 'Aksi verifikasi pembayaran tidak valid.';
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                ], 422);
+            }
+
+            return redirect()
+                ->route('admin.payments.index')
+                ->with('error', $message);
         }
-
-        $successMessage = $request->validated('action') === 'approve'
-            ? 'Pembayaran berhasil disetujui, status pemesanan terkonfirmasi, dan E-Ticket berhasil diterbitkan.'
-            : 'Pembayaran telah ditolak dan status pemesanan dikembalikan menjadi pending.';
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'message' => $successMessage,
-                'payment' => $payment->fresh(['booking.bookingSeats.ticket']),
+                'payment' => $payment->fresh([
+                    'booking.bookingSeats.ticket',
+                    'verifiedBy',
+                ]),
             ]);
         }
 
-        return redirect()->route('admin.payments.index')->with('success', $successMessage);
+        return redirect()
+            ->route('admin.payments.index')
+            ->with('success', $successMessage);
     }
 
-    public function verify(VerifyPaymentRequest $request, Payment $payment)
-    {
+    public function verify(
+        VerifyPaymentRequest $request,
+        Payment $payment
+    ) {
         return $this->update($request, $payment);
     }
 }
